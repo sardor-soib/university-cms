@@ -25,7 +25,7 @@ public class Student extends User {
     @Column(name = "year", nullable = false)
     private int year;
 
-    private Schedule schedule;
+    private Long scheduleId;
 
     @ManyToMany
     @JoinTable(
@@ -33,7 +33,7 @@ public class Student extends User {
             joinColumns = @JoinColumn(name = "student_id"),
             inverseJoinColumns = @JoinColumn(name = "course_id")
     )
-    private Set<Course> courses = new HashSet<>();
+    private Set<Long> courses = new HashSet<>();
 
     public Student() {
         super();
@@ -64,19 +64,19 @@ public class Student extends User {
         this.year = year;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
+    public Long getScheduleID() {
+        return scheduleId;
     }
 
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
+    public void setSchedule(Long scheduleId) {
+        this.scheduleId = scheduleId;
     }
 
-    public Set<Course> getCourses() {
+    public Set<Long> getCourses() {
         return courses;
     }
 
-    public void setCourses(Set<Course> courses) {
+    public void setCourses(Set<Long> courses) {
         this.courses = courses;
     }
 }

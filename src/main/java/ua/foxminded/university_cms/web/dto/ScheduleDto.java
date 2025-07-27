@@ -1,12 +1,10 @@
 package ua.foxminded.university_cms.web.dto;
 
-import ua.foxminded.university_cms.repository.entity.User;
-
 import java.util.List;
 
 public record ScheduleDto(
         Long id,
-        User owner,
+        Long ownerId,
         Integer dayfMonth,
         List<TimeSlotDto> timeSlots
 ) {
@@ -21,7 +19,7 @@ public record ScheduleDto(
 
     public static class Builder {
         private Long id;
-        private User owner;
+        private Long ownerId;
         private Integer dayfMonth;
         private List<TimeSlotDto> timeSlots;
 
@@ -31,8 +29,8 @@ public record ScheduleDto(
             return this;
         }
 
-        public ScheduleDto.Builder owner(User owner) {
-            this.owner = owner;
+        public ScheduleDto.Builder ownerId(Long ownerId) {
+            this.ownerId = ownerId;
             return this;
         }
 
@@ -47,7 +45,7 @@ public record ScheduleDto(
         }
 
         public ScheduleDto build() {
-            return new ScheduleDto(id, owner, dayfMonth, timeSlots);
+            return new ScheduleDto(id, ownerId, dayfMonth, timeSlots);
         }
     }
 }

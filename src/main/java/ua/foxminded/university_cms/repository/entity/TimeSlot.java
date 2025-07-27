@@ -12,12 +12,16 @@ import java.time.LocalTime;
 
 public class TimeSlot {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "day_of_week", nullable = false)
     private DayOfWeek dayOfWeek;
+
+    @Column(name = "day_of_month", nullable = false)
+    private Integer dayOfMonth;
 
     @Column(name = "start_time", nullable = false)
     private LocalTime startTime;
@@ -38,10 +42,11 @@ public class TimeSlot {
     }
 
     public TimeSlot(
-            Long id, DayOfWeek dayOfWeek, int dayOfMonth, LocalTime startTime, LocalTime endTime,
-            Activity activity, String room, Long scheduleId) {
+            Long id, DayOfWeek dayOfWeek, Integer dayOfMonth, LocalTime startTime,
+            LocalTime endTime, Activity activity, String room, Long scheduleId) {
         this.id = id;
         this.dayOfWeek = dayOfWeek;
+        this.dayOfMonth = dayOfMonth;
         this.startTime = startTime;
         this.endTime = endTime;
         this.activity = activity;
@@ -55,6 +60,22 @@ public class TimeSlot {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getDayOfWeek() {
+        return dayOfWeek.toString();
+    }
+
+    public void setDayOfWeek(DayOfWeek dayOfWeek) {
+        this.dayOfWeek = dayOfWeek;
+    }
+
+    public Integer getDayOfMonth() {
+        return dayOfMonth;
+    }
+
+    public void setDayOfMonth(Integer dayOfMonth) {
+        this.dayOfMonth = dayOfMonth;
     }
 
     public LocalTime getStartTime() {
@@ -73,8 +94,8 @@ public class TimeSlot {
         this.endTime = endTime;
     }
 
-    public Activity getActivity() {
-        return activity;
+    public String getActivity() {
+        return activity.toString();
     }
 
     public void setActivity(Activity activity) {

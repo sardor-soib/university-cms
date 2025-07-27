@@ -2,15 +2,15 @@ package ua.foxminded.university_cms.service;
 
 import ua.foxminded.university_cms.repository.RepositoryException;
 import ua.foxminded.university_cms.repository.entity.Schedule;
-import ua.foxminded.university_cms.repository.entity.User;
+import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 public interface ScheduleManager {
 
-    Schedule getSchedule(User user) throws RepositoryException;
+    Schedule getSchedule(Long userId) throws RepositoryException;
 
-    void addSchedule(Schedule schedule) throws RepositoryException;
+    ScheduleDto addSchedule(ScheduleDto scheduleDto) throws RepositoryException;
 
-    void removeSchedule(Schedule schedule) throws RepositoryException;
+    void removeSchedule(ScheduleDto scheduleDto) throws RepositoryException;
 
-    void updateSchedule(Schedule schedule) throws RepositoryException;
+    void updateSchedule(ScheduleDto scheduleDto) throws RepositoryException;
 }

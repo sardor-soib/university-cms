@@ -10,53 +10,84 @@ public class UserDto {
     String password;
     String role;
 
-
-    public static UserDto.Builder builder() {
-        return new UserDto.Builder();
+    public static <B extends Builder<B>> Builder<B> builder() {
+        return new Builder<>();
     }
 
-    public static class Builder {
-        private Long id;
-        private String firstName;
-        private String lastName;
-        private String alias;
-        private String email;
-        private String password;
-        private String role;
+    public Long getId() {
+        return id;
+    }
 
-        public UserDto.Builder id(Long id) {
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public String getAlias() {
+        return alias;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public static class Builder<B extends Builder<B>> {
+        Long id;
+        String firstName;
+        String lastName;
+        String alias;
+        String email;
+        String password;
+        String role;
+
+        protected B self() {
+            return (B) this;
+        }
+
+        public B id(Long id) {
             this.id = id;
-            return this;
+            return self();
         }
 
-        public UserDto.Builder firstName(String firstName) {
+        public B firstName(String firstName) {
             this.firstName = firstName;
-            return this;
+            return self();
         }
 
-        public UserDto.Builder lastName(String lastName) {
+        public B lastName(String lastName) {
             this.lastName = lastName;
-            return this;
+            return self();
         }
 
-        public UserDto.Builder alias(String alias) {
+        public B alias(String alias) {
             this.alias = alias;
-            return this;
+            return self();
         }
 
-        public UserDto.Builder email(String email) {
+        public B email(String email) {
             this.email = email;
-            return this;
+            return self();
         }
 
-        public UserDto.Builder password(String password) {
+        public B password(String password) {
             this.password = password;
-            return this;
+            return self();
         }
 
-        public UserDto.Builder role(String role) {
+        public B role(String role) {
             this.role = role;
-            return this;
+            return self();
         }
 
         public UserDto build() {

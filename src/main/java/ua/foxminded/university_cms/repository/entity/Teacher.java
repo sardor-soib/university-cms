@@ -2,39 +2,38 @@ package ua.foxminded.university_cms.repository.entity;
 
 import ua.foxminded.university_cms.repository.Role;
 
-import java.util.List;
+import java.util.Set;
 
 public class Teacher extends User {
 
-    private List<Course> teachingCourses;
+    private Set<Long> teachingCourses;
 
-    private Schedule schedule;
+    private Long scheduleId;
 
     public Teacher() {
         super();
         this.role = Role.TEACHER;
     }
 
-    public Teacher(Long id, String firstName, String lastName, String alias, String email, String password, List<Course> teachingCourses) {
+    public Teacher(Long id, String firstName, String lastName, String alias, String email, String password, Set<Long> teachingCourses) {
         super(id, firstName, lastName, alias, email, password);
         this.role = Role.TEACHER;
         this.teachingCourses = teachingCourses;
     }
 
-    public List<Course> getTeachingCourses() {
+    public Set<Long> getTeachingCourses() {
         return teachingCourses;
     }
 
-    public void setTeachingCourses(List<Course> teachingCourses) {
+    public void setTeachingCourses(Set<Long> teachingCourses) {
         this.teachingCourses = teachingCourses;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
+    public Long getScheduleId() {
+        return scheduleId;
     }
 
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
+    public void setSchedule(Long scheduleId) {
+        this.scheduleId = scheduleId;
     }
-
 }
