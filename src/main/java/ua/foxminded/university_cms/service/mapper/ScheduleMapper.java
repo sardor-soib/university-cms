@@ -14,7 +14,7 @@ public class ScheduleMapper implements EntityDtoMapper<Schedule, ScheduleDto> {
     public ScheduleDto toDto(Schedule entity) {
         return ScheduleDto.builder()
                 .id(entity.getId())
-                .owner(entity.getOwner())
+                .ownerId(entity.getOwnerId())
                 .timeSlots(timeSlotMapper.toDtoList(entity.getTimeSlots()))
                 .build();
     }
@@ -23,8 +23,8 @@ public class ScheduleMapper implements EntityDtoMapper<Schedule, ScheduleDto> {
     public Schedule toEntity(ScheduleDto dto) {
         return new Schedule(
                 dto.id(),
-                dto.owner(),
-                dto.dayfMonth(),
+                dto.ownerId(),
+                dto.dayOfMonth(),
                 timeSlotMapper.toEntityList(dto.timeSlots())
         );
     }

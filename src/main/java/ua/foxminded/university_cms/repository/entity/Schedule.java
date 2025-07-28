@@ -18,7 +18,7 @@ public class Schedule {
     private Long id;
 
     @Column(name = "owner", nullable = false)
-    private User owner;
+    private Long ownerId;
 
     @Min(1)
     @Max(31)
@@ -32,9 +32,9 @@ public class Schedule {
 
     }
 
-    public Schedule(Long id, User owner, Integer dayOfMonth, List<TimeSlot> timeSlots) {
+    public Schedule(Long id, Long ownerId, Integer dayOfMonth, List<TimeSlot> timeSlots) {
         this.id = id;
-        this.owner = owner;
+        this.ownerId = ownerId;
         this.dayOfMonth = dayOfMonth;
         this.timeSlots = timeSlots;
     }
@@ -47,12 +47,12 @@ public class Schedule {
         this.id = id;
     }
 
-    public User getOwner() {
-        return owner;
+    public Long getOwnerId() {
+        return ownerId;
     }
 
-    public void setOwner(User owner) {
-        this.owner = owner;
+    public void setOwnerId(Long ownerId) {
+        this.ownerId = ownerId;
     }
 
     public Integer getDayOfMonth() {

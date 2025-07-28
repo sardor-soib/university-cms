@@ -1,13 +1,18 @@
 package ua.foxminded.university_cms.web.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import ua.foxminded.university_cms.repository.entity.TimeSlot;
+
 import java.util.List;
 
 public record ScheduleDto(
         Long id,
-        Long ownerId,
-        Integer dayfMonth,
-        List<TimeSlotDto> timeSlots
-) {
+        @NotNull Long ownerId,
+        @NotNull @Min(1) @Max(31) Integer dayOfMonth,
+        @NotNull List<TimeSlotDto> timeSlots)
+{
 
     public ScheduleDto() {
         this(null, null, null, null);

@@ -28,7 +28,6 @@ public class ScheduleService implements Schedulable, ScheduleManager {
             throw new RepositoryException(String
                     .format("Error retrieving schedule for user with ID: %d", userId), e);
         }
-
     }
 
     @Override
