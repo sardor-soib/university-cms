@@ -20,7 +20,8 @@ public class Student extends User {
     @Column(name = "major", nullable = false)
     private String major;
 
-    @Min(1) @Max(5)
+    @Min(1)
+    @Max(5)
     @Column(name = "year", nullable = false)
     private int year;
 

@@ -1,9 +1,13 @@
 package ua.foxminded.university_cms.repository.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import ua.foxminded.university_cms.repository.Role;
 
 import java.util.Set;
 
+@Entity
+@Table(name = "teachers")
 public class Teacher extends User {
 
     private Set<Long> teachingCourses;

@@ -1,11 +1,13 @@
 package ua.foxminded.university_cms.repository.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import org.springframework.data.annotation.Id;
 import ua.foxminded.university_cms.repository.Role;
 
+@Entity
 public abstract class User {
 
     @Id

@@ -1,13 +1,9 @@
 package ua.foxminded.university_cms.service.mapper;
 
-import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.Student;
-import ua.foxminded.university_cms.repository.entity.User;
-import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.StudentDto;
-import ua.foxminded.university_cms.web.dto.UserDto;
 
-public class StudentMapper extends UserMapper implements EntityDtoMapper<Student, StudentDto> {
+public class StudentMapper implements UserMapper<Student, StudentDto> {
 
     @Override
     public StudentDto toDto(Student student) {

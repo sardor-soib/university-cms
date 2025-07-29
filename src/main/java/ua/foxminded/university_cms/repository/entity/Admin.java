@@ -1,9 +1,11 @@
 package ua.foxminded.university_cms.repository.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import ua.foxminded.university_cms.repository.Role;
 
 @Entity
+@Table(name = "admins")
 public class Admin extends User {
 
     public Admin() {

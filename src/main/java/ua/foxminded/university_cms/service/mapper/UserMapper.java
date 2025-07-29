@@ -3,11 +3,16 @@ package ua.foxminded.university_cms.service.mapper;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.User;
 import ua.foxminded.university_cms.repository.entity.UserFactory;
+import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
-public abstract class UserMapper {
+public interface UserMapper<E extends User, D extends UserDto> extends EntityDtoMapper<E, D> {
 
-    protected <B extends UserDto.Builder<B>> B fillUserDto(User user, B builder) {
+    D toDto(E entity);
+
+    E toEntity(D dto);
+
+    default <B extends UserDto.Builder<B>> B fillUserDto(User user, B builder) {
         return builder
                 .id(user.getId())
                 .firstName(user.getFirstName())
@@ -17,7 +22,7 @@ public abstract class UserMapper {
                 .role(user.getRole().name());
     }
 
-    protected User fillUserEntity (UserDto dto) {
+    default User fillUserEntity(UserDto dto) {
         User user = UserFactory.getUser(Role.valueOf(dto.getRole()));
         user.setId(dto.getId());
         user.setFirstName(dto.getFirstName());

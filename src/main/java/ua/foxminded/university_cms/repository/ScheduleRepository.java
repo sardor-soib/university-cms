@@ -1,16 +1,13 @@
 package ua.foxminded.university_cms.repository;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 
-import java.sql.SQLException;
+import java.util.Optional;
 
-public interface ScheduleRepository {
+@Repository
+public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
 
-    Schedule findByOwnerId(Long ownerId) throws SQLException;
-
-    void save(Schedule schedule) throws SQLException;
-
-    void delete(Schedule schedule) throws SQLException;
-
-    void update(Schedule schedule) throws SQLException;
+    Optional<Schedule> findByOwnerId(Long ownerId);
 }

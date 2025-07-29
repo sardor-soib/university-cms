@@ -5,11 +5,11 @@ import ua.foxminded.university_cms.repository.entity.User;
 
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository<T extends User> extends JpaRepository<T, Long> {
 
-    Optional<User> findByAlias(String alias);
+    boolean isExist(String alias, String email);
 
-    Optional<User> findByEmail(String email);
+    Optional<T> findByAlias(String alias);
 
-    boolean isExist(String username, String email);
+    Optional<T> findByEmail(String email);
 }

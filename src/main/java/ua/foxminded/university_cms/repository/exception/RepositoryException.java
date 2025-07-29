@@ -6,4 +6,8 @@ public class RepositoryException extends RuntimeException {
         super(message, e);
     }
 
+    public RepositoryException(String message) {
+        super(message);
+    }
+
 }

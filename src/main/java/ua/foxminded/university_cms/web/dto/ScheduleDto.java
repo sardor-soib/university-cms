@@ -3,7 +3,6 @@ package ua.foxminded.university_cms.web.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import ua.foxminded.university_cms.repository.entity.TimeSlot;
 
 import java.util.List;
 
@@ -11,11 +10,11 @@ public record ScheduleDto(
         Long id,
         @NotNull Long ownerId,
         @NotNull @Min(1) @Max(31) Integer dayOfMonth,
-        @NotNull List<TimeSlotDto> timeSlots)
-{
+        @NotNull String dayOfWeek,
+        @NotNull List<TimeSlotDto> timeSlots) {
 
     public ScheduleDto() {
-        this(null, null, null, null);
+        this(null, null, null, null, null);
     }
 
     public static ScheduleDto.Builder builder() {
@@ -26,6 +25,7 @@ public record ScheduleDto(
         private Long id;
         private Long ownerId;
         private Integer dayfMonth;
+        private String dayOfWeek;
         private List<TimeSlotDto> timeSlots;
 
 
@@ -44,13 +44,18 @@ public record ScheduleDto(
             return this;
         }
 
-        public ScheduleDto.Builder dayfMonth(int dayfMonth) {
+        public ScheduleDto.Builder dayfMonth(Integer dayfMonth) {
             this.dayfMonth = dayfMonth;
             return this;
         }
 
+        public ScheduleDto.Builder dayOfWeek(String dayOfWeek) {
+            this.dayOfWeek = dayOfWeek;
+            return this;
+        }
+
         public ScheduleDto build() {
-            return new ScheduleDto(id, ownerId, dayfMonth, timeSlots);
+            return new ScheduleDto(id, ownerId, dayfMonth, dayOfWeek, timeSlots);
         }
     }
 }

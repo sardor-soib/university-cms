@@ -4,6 +4,7 @@ import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
+import java.time.DayOfWeek;
 import java.util.List;
 
 public class ScheduleMapper implements EntityDtoMapper<Schedule, ScheduleDto> {
@@ -25,6 +26,7 @@ public class ScheduleMapper implements EntityDtoMapper<Schedule, ScheduleDto> {
                 dto.id(),
                 dto.ownerId(),
                 dto.dayOfMonth(),
+                DayOfWeek.valueOf(dto.dayOfWeek()),
                 timeSlotMapper.toEntityList(dto.timeSlots())
         );
     }
