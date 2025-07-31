@@ -23,7 +23,7 @@ public abstract class AbstractUserService<E extends User, D extends UserDto> imp
 
     @Override
     public boolean isExist(D dto) {
-        return userRepository.isExist(dto.getAlias(), dto.getEmail());
+        return userRepository.existsByAliasAndEmail(dto.getAlias(), dto.getEmail());
     }
 
     @Override

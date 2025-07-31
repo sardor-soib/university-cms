@@ -3,6 +3,7 @@ package ua.foxminded.university_cms.service.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.CourseRepository;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.service.CourseManager;
@@ -12,6 +13,7 @@ import ua.foxminded.university_cms.web.dto.CourseDto;
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class CourseService implements CourseManager {
 
     private static final Logger logger = LoggerFactory.getLogger(CourseService.class);

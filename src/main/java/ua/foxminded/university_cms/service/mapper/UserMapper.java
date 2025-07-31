@@ -15,8 +15,7 @@ public interface UserMapper<E extends User, D extends UserDto> extends EntityDto
     default <B extends UserDto.Builder<B>> B fillUserDto(User user, B builder) {
         return builder
                 .id(user.getId())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
+                .fullName(user.getFullName())
                 .alias(user.getAlias())
                 .email(user.getEmail())
                 .role(user.getRole().name());
@@ -25,8 +24,7 @@ public interface UserMapper<E extends User, D extends UserDto> extends EntityDto
     default User fillUserEntity(UserDto dto) {
         User user = UserFactory.getUser(Role.valueOf(dto.getRole()));
         user.setId(dto.getId());
-        user.setFirstName(dto.getFirstName());
-        user.setLastName(dto.getLastName());
+        user.setFullName(dto.getFullName());
         user.setAlias(dto.getAlias());
         user.setEmail(dto.getEmail());
         user.setRole(Role.valueOf(dto.getRole()));

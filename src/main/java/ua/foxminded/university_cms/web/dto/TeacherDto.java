@@ -35,11 +35,11 @@ public class TeacherDto extends UserDto {
             return this;
         }
 
+        @Override
         public TeacherDto build() {
             TeacherDto dto = new TeacherDto();
             dto.id = this.id;
-            dto.firstName = this.firstName;
-            dto.lastName = this.lastName;
+            dto.fullName = fullName;
             dto.alias = this.alias;
             dto.email = this.email;
             dto.password = this.password;

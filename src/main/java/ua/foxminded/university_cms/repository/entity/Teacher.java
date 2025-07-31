@@ -1,43 +1,53 @@
 package ua.foxminded.university_cms.repository.entity;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import ua.foxminded.university_cms.repository.Role;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "teachers")
 public class Teacher extends User {
 
-    private Set<Long> teachingCourses;
+    @ManyToOne
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
 
-    private Long scheduleId;
+    @ManyToMany
+    @JoinTable(
+            name = "users_courses",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set<Course> teachingCourses = new HashSet<>();
 
     public Teacher() {
         super();
         this.role = Role.TEACHER;
     }
 
-    public Teacher(Long id, String firstName, String lastName, String alias, String email, String password, Set<Long> teachingCourses) {
-        super(id, firstName, lastName, alias, email, password);
+    public Teacher(Long id, String fullName, String alias, String email, String password) {
+        super(id, fullName, alias, email, password);
         this.role = Role.TEACHER;
-        this.teachingCourses = teachingCourses;
     }
 
-    public Set<Long> getTeachingCourses() {
+    public Set<Course> getTeachingCourses() {
         return teachingCourses;
     }
 
-    public void setTeachingCourses(Set<Long> teachingCourses) {
+    public void setTeachingCourses(Set<Course> teachingCourses) {
         this.teachingCourses = teachingCourses;
     }
 
-    public Long getScheduleId() {
-        return scheduleId;
+    public Schedule getSchedule() {
+        return schedule;
     }
 
-    public void setSchedule(Long scheduleId) {
-        this.scheduleId = scheduleId;
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
     }
 }

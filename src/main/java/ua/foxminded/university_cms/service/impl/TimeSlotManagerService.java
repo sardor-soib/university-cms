@@ -2,21 +2,24 @@ package ua.foxminded.university_cms.service.impl;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.TimeSlotRepository;
 import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.service.mapper.TimeSlotMapper;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
+import java.util.List;
 import java.util.Optional;
 
+@Service
 public class TimeSlotManagerService implements TimeSlotManager {
 
     private static final Logger logger = LoggerFactory.getLogger(TimeSlotManagerService.class);
 
 
-    private TimeSlotRepository timeSlotRepository;
-    private TimeSlotMapper timeSlotMapper;
+    private final TimeSlotRepository timeSlotRepository;
+    private final TimeSlotMapper timeSlotMapper;
 
     TimeSlotManagerService(TimeSlotRepository timeSlotRepository, TimeSlotMapper timeSlotMapper) {
         this.timeSlotRepository = timeSlotRepository;
@@ -24,14 +27,9 @@ public class TimeSlotManagerService implements TimeSlotManager {
     }
 
     @Override
-    public boolean isExist(TimeSlotDto timeSlotDto) {
-        return timeSlotRepository.existsById(timeSlotDto.id());
-    }
-
-    @Override
-    public Optional<TimeSlotDto> getTimeSlotByScheduleId(TimeSlotDto timeSlotDto) {
-        logger.trace("Checking if time slot with ID {} exists", timeSlotDto.id());
-        return timeSlotRepository.findByScheduleId(timeSlotDto.scheduleId()).map(timeSlotMapper::toDto);
+    public Optional<List<TimeSlotDto>> getTimeSlotsByScheduleId(TimeSlotDto timeSlotDto) {
+        logger.trace("Getting time slots for schedule ID {}", timeSlotDto.scheduleId());
+        return timeSlotRepository.findByScheduleId(timeSlotDto.scheduleId()).map(timeSlotMapper::toDtoList);
     }
 
     public TimeSlotDto save(TimeSlotDto timeSlotDto) {

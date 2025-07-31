@@ -60,8 +60,7 @@ public class StudentDto extends UserDto {
         public StudentDto build() {
             StudentDto dto = new StudentDto();
             dto.id = this.id;
-            dto.firstName = this.firstName;
-            dto.lastName = this.lastName;
+            dto.fullName = fullName;
             dto.alias = this.alias;
             dto.email = this.email;
             dto.password = this.password;

@@ -8,7 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "courses")
+@Table(name = "courses", schema = "university_cms")
 public class Course {
 
     @Id

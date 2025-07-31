@@ -3,6 +3,7 @@ package ua.foxminded.university_cms.service.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.ScheduleRepository;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.service.Schedulable;
@@ -12,6 +13,7 @@ import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.util.Optional;
 
+@Service
 public class ScheduleService implements Schedulable, ScheduleManager {
 
     private static final Logger logger = LoggerFactory.getLogger(ScheduleService.class);

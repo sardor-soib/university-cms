@@ -3,8 +3,7 @@ package ua.foxminded.university_cms.web.dto;
 public class UserDto {
 
     Long id;
-    String firstName;
-    String lastName;
+    String fullName;
     String alias;
     String email;
     String password;
@@ -18,12 +17,8 @@ public class UserDto {
         return id;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
+    public String getFullName() {
+        return fullName;
     }
 
     public String getAlias() {
@@ -44,8 +39,7 @@ public class UserDto {
 
     public static class Builder<B extends Builder<B>> {
         Long id;
-        String firstName;
-        String lastName;
+        String fullName;
         String alias;
         String email;
         String password;
@@ -60,13 +54,8 @@ public class UserDto {
             return self();
         }
 
-        public B firstName(String firstName) {
-            this.firstName = firstName;
-            return self();
-        }
-
-        public B lastName(String lastName) {
-            this.lastName = lastName;
+        public B fullName(String fullName) {
+            this.fullName = fullName;
             return self();
         }
 
@@ -93,8 +82,7 @@ public class UserDto {
         public UserDto build() {
             UserDto userDto = new UserDto();
             userDto.id = id;
-            userDto.firstName = firstName;
-            userDto.lastName = lastName;
+            userDto.fullName = fullName;
             userDto.alias = alias;
             userDto.email = email;
             userDto.password = password;

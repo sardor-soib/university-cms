@@ -5,7 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import ua.foxminded.university_cms.repository.Role;
@@ -14,7 +14,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "students")
 public class Student extends User {
 
     @Column(name = "major", nullable = false)
@@ -25,24 +24,26 @@ public class Student extends User {
     @Column(name = "year", nullable = false)
     private int year;
 
-    private Long scheduleId;
+    @ManyToOne
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
 
     @ManyToMany
     @JoinTable(
-            name = "students_courses",
-            joinColumns = @JoinColumn(name = "student_id"),
-            inverseJoinColumns = @JoinColumn(name = "course_id")
+            name = "users_courses", // unified join table for all users
+            joinColumns = @JoinColumn(name = "user_id"), // FK to users table
+            inverseJoinColumns = @JoinColumn(name = "course_id") // FK to courses table
     )
-    private Set<Long> courses = new HashSet<>();
+    private Set<Course> courses = new HashSet<>();
 
     public Student() {
         super();
         role = Role.STUDENT;
     }
 
-    public Student(Long id, String firstName, String lastName, String alias, String email, String password,
+    public Student(Long id, String fullName, String alias, String email, String password,
                    String major, int year) {
-        super(id, firstName, lastName, alias, email, password);
+        super(id, fullName, alias, email, password);
         this.major = major;
         this.year = year;
         this.role = Role.STUDENT;
@@ -64,19 +65,19 @@ public class Student extends User {
         this.year = year;
     }
 
-    public Long getScheduleID() {
-        return scheduleId;
+    public Schedule getSchedule() {
+        return schedule;
     }
 
-    public void setSchedule(Long scheduleId) {
-        this.scheduleId = scheduleId;
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
     }
 
-    public Set<Long> getCourses() {
+    public Set<Course> getCourses() {
         return courses;
     }
 
-    public void setCourses(Set<Long> courses) {
+    public void setCourses(Set<Course> courses) {
         this.courses = courses;
     }
 }

@@ -13,10 +13,6 @@ public record TimeSlotDto(
 
 ) {
 
-    TimeSlotDto() {
-        this(null, null, null, null, null, null, null);
-    }
-
     public static TimeSlotDto.Builder builder() {
         return new TimeSlotDto.Builder();
     }

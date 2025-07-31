@@ -3,7 +3,7 @@ spring:
     name: university-cms
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/postgres
+    url: jdbc:postgresql://localhost:5432/university_cms
     username: postgres
     password: 12345
     hikari:
@@ -13,10 +13,12 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: university_cms
+        ddl-auto: validate
   flyway:
     enabled: true
     create-schemas: true
-    schemas: school
+    schemas: university_cms
     baseline-on-migrate: true
 
 logging:

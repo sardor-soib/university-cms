@@ -5,13 +5,13 @@ public enum Role {
     STUDENT("STUDENT"),
     TEACHER("TEACHER");
 
-    private final String role;
+    private final String roleName;
 
-    Role(String role) {
-        this.role = role;
+    Role(String roleName) {
+        this.roleName = roleName;
     }
 
-    public String getRole() {
-        return role;
+    public String getName() {
+        return roleName;
     }
 }

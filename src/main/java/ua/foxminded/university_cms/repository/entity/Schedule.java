@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -16,15 +17,17 @@ import java.time.DayOfWeek;
 import java.util.List;
 
 @Entity
-@Table(name = "schedules")
+@Table(name = "schedules", schema = "university_cms")
 public class Schedule {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "schedule_id", nullable = false)
     private Long id;
 
-    @Column(name = "owner", nullable = false)
-    private Long ownerId;
+    @OneToOne
+    @JoinColumn(name = "owner", nullable = false)
+    private User owner;
 
     @Min(1)
     @Max(31)
@@ -38,13 +41,13 @@ public class Schedule {
     @JoinColumn(name = "schedule_id", nullable = false) // foreign key in timeslots table
     private List<TimeSlot> timeSlots;
 
-    Schedule() {
+    public Schedule() {
 
     }
 
-    public Schedule(Long id, Long ownerId, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
+    public Schedule(Long id, User owner, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
         this.id = id;
-        this.ownerId = ownerId;
+        this.owner = owner;
         this.dayOfMonth = dayOfMonth;
         this.dayOfWeek = dayOfWeek;
         this.timeSlots = timeSlots;
@@ -58,12 +61,12 @@ public class Schedule {
         this.id = id;
     }
 
-    public Long getOwnerId() {
-        return ownerId;
+    public User getOwner() {
+        return owner;
     }
 
-    public void setOwnerId(Long ownerId) {
-        this.ownerId = ownerId;
+    public void setOwner(User owner) {
+        this.owner = owner;
     }
 
     public Integer getDayOfMonth() {

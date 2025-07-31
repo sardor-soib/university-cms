@@ -10,10 +10,6 @@ public record CourseDto(
         String description,
         List<Student> students
 ) {
-    public CourseDto() {
-        this(null, null, null, null);
-    }
-
     public static CourseDto.Builder builder() {
         return new CourseDto.Builder();
     }

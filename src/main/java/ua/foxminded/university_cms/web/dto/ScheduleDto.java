@@ -13,10 +13,6 @@ public record ScheduleDto(
         @NotNull String dayOfWeek,
         @NotNull List<TimeSlotDto> timeSlots) {
 
-    public ScheduleDto() {
-        this(null, null, null, null, null);
-    }
-
     public static ScheduleDto.Builder builder() {
         return new ScheduleDto.Builder();
     }
@@ -24,7 +20,7 @@ public record ScheduleDto(
     public static class Builder {
         private Long id;
         private Long ownerId;
-        private Integer dayfMonth;
+        private Integer dayOfMonth;
         private String dayOfWeek;
         private List<TimeSlotDto> timeSlots;
 
@@ -44,8 +40,8 @@ public record ScheduleDto(
             return this;
         }
 
-        public ScheduleDto.Builder dayfMonth(Integer dayfMonth) {
-            this.dayfMonth = dayfMonth;
+        public ScheduleDto.Builder dayOfMonth(Integer dayfMonth) {
+            this.dayOfMonth = dayfMonth;
             return this;
         }
 
@@ -55,7 +51,7 @@ public record ScheduleDto(
         }
 
         public ScheduleDto build() {
-            return new ScheduleDto(id, ownerId, dayfMonth, dayOfWeek, timeSlots);
+            return new ScheduleDto(id, ownerId, dayOfMonth, dayOfWeek, timeSlots);
         }
     }
 }

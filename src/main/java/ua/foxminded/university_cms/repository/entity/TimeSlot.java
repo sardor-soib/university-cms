@@ -12,12 +12,14 @@ import ua.foxminded.university_cms.repository.Activity;
 import java.time.LocalTime;
 
 @Entity
-@Table(name = "timeslots")
+@Table(name = "timeslots", schema = "university_cms")
 public class TimeSlot {
 
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "time_slot_id", nullable = false)
+
     private Long id;
 
     @Column(name = "start_time", nullable = false)

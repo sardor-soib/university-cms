@@ -8,13 +8,13 @@ public enum Activity {
     SEMINAR("Seminar"),
     FREE_TIME("Free Time");
 
-    private final String activity;
+    private final String activityName;
 
-    Activity(String activity) {
-        this.activity = activity;
+    Activity(String activityName) {
+        this.activityName = activityName;
     }
 
-    public String getActivity() {
-        return activity;
+    public String getName() {
+        return activityName;
     }
 }
