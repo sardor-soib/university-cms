@@ -1,13 +1,6 @@
 package ua.foxminded.university_cms.repository.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
+import jakarta.persistence.*;
 import ua.foxminded.university_cms.repository.Role;
 
 import java.util.HashSet;
@@ -19,8 +12,6 @@ public class Student extends User {
     @Column(name = "major", nullable = false)
     private String major;
 
-    @Min(1)
-    @Max(5)
     @Column(name = "year", nullable = false)
     private int year;
 

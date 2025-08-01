@@ -22,7 +22,6 @@ public class StudentService extends AbstractUserService<Student, StudentDto> imp
     private static final Logger logger = LoggerFactory.getLogger(StudentService.class);
 
     UserRepository<Student> userRepository;
-    UserMapper<Student, StudentDto> userMapper;
     CourseMapper courseMapper;
 
     @Autowired
@@ -35,12 +34,8 @@ public class StudentService extends AbstractUserService<Student, StudentDto> imp
     @Override
     public boolean isEnrolledToCourse(@NotNull StudentDto studentDto, @NotNull CourseDto courseDto) throws ServiceException {
 
-        Optional<Student> student = userRepository.findById(studentDto.getId());
-        if (student.isEmpty()) {
-            throw new ServiceException("Student not found with ID: " + studentDto.getId());
-        }
-
-        return student.get().getCourses().contains(courseMapper.toEntity(courseDto));
+        Student student = getStudentOrThrow(studentDto.getId());
+        return student.getCourses().contains(courseMapper.toEntity(courseDto));
     }
 
     @Override
@@ -52,15 +47,10 @@ public class StudentService extends AbstractUserService<Student, StudentDto> imp
             return;
         }
 
-        // Get managed entities
-        Optional<Student> student = userRepository.findById(studentDto.getId());
-        if (student.isEmpty()) {
-            throw new ServiceException("Student not found with ID: " + studentDto.getId());
-        }
+        Student student = getStudentOrThrow(studentDto.getId());
 
-        // Add course to student's courses
-        student.get().getCourses().add(courseMapper.toEntity(courseDto));
-        userRepository.save(student.get());
+        student.getCourses().add(courseMapper.toEntity(courseDto));
+        userRepository.save(student);
 
         logger.debug("Student {} enrolled to course {}", studentDto.getId(), courseDto.id());
     }
@@ -74,16 +64,19 @@ public class StudentService extends AbstractUserService<Student, StudentDto> imp
             return;
         }
 
-        // Get managed entities
-        Optional<Student> student = userRepository.findById(studentDto.getId());
-        if (student.isEmpty()) {
-            throw new ServiceException("Student not found with ID: " + studentDto.getId());
-        }
+        Student student = getStudentOrThrow(studentDto.getId());
 
-        // Remove course from student's courses
-        student.get().getCourses().remove(courseMapper.toEntity(courseDto));
-        userRepository.save(student.get());
+        student.getCourses().remove(courseMapper.toEntity(courseDto));
+        userRepository.save(student);
 
         logger.debug("Student {} unenrolled from course {}", studentDto.getId(), courseDto.id());
+    }
+
+    private Student getStudentOrThrow(Long id) {
+        Optional<Student> student = userRepository.findById(id);
+        if (student.isEmpty()) {
+            throw new ServiceException(String.format("Student not found with ID: %d", id));
+        }
+        return student.get();
     }
 }

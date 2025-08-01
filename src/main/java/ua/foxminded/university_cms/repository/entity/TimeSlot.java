@@ -1,12 +1,7 @@
 package ua.foxminded.university_cms.repository.entity;
 
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import ua.foxminded.university_cms.repository.Activity;
 
 import java.time.LocalTime;

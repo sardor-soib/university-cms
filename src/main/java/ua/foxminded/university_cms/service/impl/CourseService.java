@@ -29,7 +29,7 @@ public class CourseService implements CourseManager {
 
     @Override
     public boolean isExist(CourseDto courseDto) {
-        logger.trace("Checking if course with ID {} exists", courseDto.id());
+        logger.info("Checking if course with ID {} exists", courseDto.id());
         return courseRepository.existsById(courseDto.id());
     }
 
@@ -39,21 +39,21 @@ public class CourseService implements CourseManager {
 
     @Override
     public Optional<List<CourseDto>> findByName(CourseDto courseDto) {
-        logger.trace("Finding courses by name {}", courseDto.name());
+        logger.info("Finding courses by name {}", courseDto.name());
         return courseRepository.findByName(courseDto.name())
                 .map(courseMapper::toDtoList);
     }
 
     @Override
     public CourseDto save(CourseDto courseDto) {
-        logger.trace("Saving course {}", courseDto);
+        logger.info("Saving course {}", courseDto);
         Course course = courseMapper.toEntity(courseDto);
         return courseMapper.toDto(courseRepository.save(course));
     }
 
     @Override
     public void remove(CourseDto courseDto) {
-        logger.trace("Removing course with ID {}", courseDto.id());
+        logger.info("Removing course with ID {}", courseDto.id());
         courseRepository.deleteById(courseDto.id());
     }
 }
