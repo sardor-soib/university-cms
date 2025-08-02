@@ -1,7 +1,14 @@
 package ua.foxminded.university_cms.repository.entity;
 
-
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import ua.foxminded.university_cms.repository.Activity;
 
 import java.time.LocalTime;
@@ -29,20 +36,21 @@ public class TimeSlot {
     @Column(name = "room", nullable = false)
     private String room;
 
-    @Column(name = "schedule", nullable = false)
-    private Long scheduleId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
 
     public TimeSlot() {
     }
 
     public TimeSlot(Long id, LocalTime startTime, LocalTime endTime,
-                    Activity activity, String room, Long scheduleId) {
+                    Activity activity, String room, Schedule schedule) {
         this.id = id;
         this.startTime = startTime;
         this.endTime = endTime;
         this.activity = activity;
         this.room = room;
-        this.scheduleId = scheduleId;
+        this.schedule = schedule;
     }
 
     public Long getId() {
@@ -85,11 +93,11 @@ public class TimeSlot {
         this.room = room;
     }
 
-    public Long getScheduleId() {
-        return scheduleId;
+    public Schedule getSchedule() {
+        return schedule;
     }
 
-    public void setScheduleId(Long scheduleId) {
-        this.scheduleId = scheduleId;
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
     }
 }

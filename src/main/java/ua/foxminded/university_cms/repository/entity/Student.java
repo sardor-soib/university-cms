@@ -1,6 +1,12 @@
 package ua.foxminded.university_cms.repository.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import ua.foxminded.university_cms.repository.Role;
 
 import java.util.HashSet;
@@ -26,6 +32,11 @@ public class Student extends User {
             inverseJoinColumns = @JoinColumn(name = "course_id") // FK to courses table
     )
     private Set<Course> courses = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private Group group;
+
 
     public Student() {
         super();
@@ -70,5 +81,13 @@ public class Student extends User {
 
     public void setCourses(Set<Course> courses) {
         this.courses = courses;
+    }
+
+    public Group getGroup() {
+        return group;
+    }
+
+    public void setGroup(Group group) {
+        this.group = group;
     }
 }
