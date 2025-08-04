@@ -20,6 +20,11 @@ spring:
     create-schemas: true
     schemas: university_cms
     baseline-on-migrate: true
+  thymeleaf:
+    cache: false
+    enabled: true
+    prefix: classpath:/templates/
+    suffix: .html
 
 logging:
   level:

@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.CourseRepository;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.service.CourseManager;
+import ua.foxminded.university_cms.service.exception.ResourceAlreadyExistsException;
+import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
 import ua.foxminded.university_cms.service.mapper.CourseMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
@@ -28,32 +30,57 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public boolean isExist(CourseDto courseDto) {
-        logger.info("Checking if course with ID {} exists", courseDto.id());
-        return courseRepository.existsById(courseDto.id());
-    }
-
-    public Optional<Course> findById(CourseDto courseDto) {
-        return courseRepository.findById(courseDto.id());
+    public boolean isExist(Long id) {
+        logger.info("Checking if course with ID {} exists", id);
+        return courseRepository.existsById(id);
     }
 
     @Override
-    public Optional<List<CourseDto>> findByName(CourseDto courseDto) {
-        logger.info("Finding courses by name {}", courseDto.name());
-        return courseRepository.findByName(courseDto.name())
-                .map(courseMapper::toDtoList);
+    public CourseDto create(CourseDto courseDto) {
+        logger.info("Creating course {}", courseDto);
+        if (courseDto.id() != null && courseRepository.existsById(courseDto.id())) {
+            throw new ResourceAlreadyExistsException("Course with id already exists: " + courseDto.id());
+        }
+        return courseMapper.toDto(courseRepository.save(courseMapper.toEntity(courseDto)));
     }
 
     @Override
-    public CourseDto save(CourseDto courseDto) {
-        logger.info("Saving course {}", courseDto);
+    public CourseDto findById(Long id) {
+        logger.info("Getting course by Id {}", id);
+        Optional <Course> course = courseRepository.findById(id);
+        return course.map(courseMapper::toDto).orElse(CourseDto.builder().build());
+    }
+
+    @Override
+    public List<CourseDto> findByName(String name) {
+        logger.info("Finding courses by name: {}", name);
+        Optional<List<Course>> courses = courseRepository.findByName(name);
+        return courses.map(courseMapper::toDtoList).orElseGet(List::of);
+    }
+
+    @Override
+    public List<CourseDto> findAll() {
+        logger.info("Retrieving all courses");
+        return courseMapper.toDtoList(courseRepository.findAll());
+    }
+
+    @Override
+    public CourseDto update(Long id, CourseDto courseDto) {
+        if (!isExist(id)) {
+            throw new ResourceNotFoundException("Course not found with id: " + id);
+        }
         Course course = courseMapper.toEntity(courseDto);
+        course.setId(id);
         return courseMapper.toDto(courseRepository.save(course));
     }
 
+
     @Override
-    public void remove(CourseDto courseDto) {
-        logger.info("Removing course with ID {}", courseDto.id());
-        courseRepository.deleteById(courseDto.id());
+    public void remove(Long id) {
+        logger.info("Removing course with ID {}", id);
+        if(!isExist(id)){
+            throw new ResourceNotFoundException(String.format("Course with id: %d not found", id));
+        }
+        courseRepository.deleteById(id);
     }
 }

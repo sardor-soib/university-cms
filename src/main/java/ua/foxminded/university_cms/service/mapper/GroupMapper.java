@@ -1,7 +1,6 @@
 package ua.foxminded.university_cms.service.mapper;
 
 import ua.foxminded.university_cms.repository.entity.Group;
-import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
 public class GroupMapper implements EntityDtoMapper<Group, GroupDto> {

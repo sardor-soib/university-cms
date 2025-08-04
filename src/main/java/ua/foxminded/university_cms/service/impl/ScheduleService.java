@@ -11,6 +11,7 @@ import ua.foxminded.university_cms.service.ScheduleManager;
 import ua.foxminded.university_cms.service.mapper.ScheduleMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -28,23 +29,30 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public Optional<ScheduleDto> getSchedule(ScheduleDto scheduleDto) {
-        logger.trace("Getting schedule for owner {}", scheduleDto.ownerId());
-        return scheduleRepository.findByOwnerId(scheduleDto.ownerId()).map(scheduleMapper::toDto);
+    public ScheduleDto findDailySchedule(Long ownerId) {
+        logger.info("Getting schedule for owner {}", ownerId);
+        Optional<Schedule> schedule = scheduleRepository.findDailySchedule(ownerId);
+        return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
     }
 
     @Override
-    public ScheduleDto saveSchedule(ScheduleDto scheduleDto) {
-        logger.trace("Saving schedule for owner {}", scheduleDto.ownerId());
+    public List<ScheduleDto> findMonthlySchedule(Long ownerId) {
+        logger.info("Getting monthly schedule for owner {}", ownerId);
+        Optional<List<Schedule>> schedules = scheduleRepository.findMonthlySchedule(ownerId);
+        return schedules.map(scheduleMapper::toDtoList).orElseGet(List::of);
+    }
+
+    @Override
+    public ScheduleDto save(ScheduleDto scheduleDto) {
+        logger.info("Saving schedule for owner {}", scheduleDto.ownerId());
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
         scheduleRepository.save(schedule);
         return scheduleDto;
     }
 
     @Override
-    public void removeSchedule(ScheduleDto scheduleDto) {
-        logger.trace("Removing schedule for owner {}", scheduleDto.ownerId());
-        Schedule schedule = scheduleMapper.toEntity(scheduleDto);
-        scheduleRepository.delete(schedule);
+    public void remove(Long id) {
+        logger.info("Removing schedule for owner {}", id);
+        scheduleRepository.deleteById(id);
     }
 }

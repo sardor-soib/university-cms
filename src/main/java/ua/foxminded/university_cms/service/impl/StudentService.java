@@ -26,7 +26,7 @@ public class StudentService extends AbstractUserService<Student, StudentDto> imp
 
     @Autowired
     public StudentService(UserRepository<Student> userRepository, UserMapper<Student, StudentDto> userMapper, CourseMapper courseMapper) {
-        super(userRepository, userMapper);
+        super(userRepository, userMapper, StudentDto::new);
         this.userRepository = userRepository;
         this.courseMapper = courseMapper;
     }

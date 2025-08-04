@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.repository.entity.Student;
 import ua.foxminded.university_cms.repository.entity.User;
-import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.time.DayOfWeek;

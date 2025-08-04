@@ -13,4 +13,5 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
     Optional<List<Group>> findByName(String name);
 
     Optional<List<Group>> findByStudentCount(Integer count);
+
 }

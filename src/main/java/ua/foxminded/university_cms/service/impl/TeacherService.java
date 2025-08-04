@@ -13,7 +13,7 @@ public class TeacherService extends AbstractUserService<Teacher, TeacherDto> {
     UserMapper<Teacher, TeacherDto> userMapper;
 
     public TeacherService(UserRepository<Teacher> userRepository, UserMapper<Teacher, TeacherDto> userMapper) {
-        super(userRepository, userMapper);
+        super(userRepository, userMapper, TeacherDto::new);
         this.userRepository = userRepository;
         this.userMapper = userMapper;
     }
