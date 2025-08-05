@@ -1,7 +1,5 @@
 package ua.foxminded.university_cms.web.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
@@ -9,7 +7,8 @@ import java.util.List;
 public record ScheduleDto(
         Long id,
         @NotNull Long ownerId,
-        @NotNull @Min(1) @Max(31) Integer dayOfMonth,
+        @NotNull Integer month,
+        @NotNull Integer dayOfMonth,
         @NotNull String dayOfWeek,
         @NotNull List<TimeSlotDto> timeSlots) {
 
@@ -20,6 +19,7 @@ public record ScheduleDto(
     public static class Builder {
         private Long id;
         private Long ownerId;
+        private Integer month;
         private Integer dayOfMonth;
         private String dayOfWeek;
         private List<TimeSlotDto> timeSlots;
@@ -35,13 +35,13 @@ public record ScheduleDto(
             return this;
         }
 
-        public ScheduleDto.Builder timeSlots(List<TimeSlotDto> timeSlots) {
-            this.timeSlots = timeSlots;
+        public ScheduleDto.Builder month(Integer month) {
+            this.month = month;
             return this;
         }
 
-        public ScheduleDto.Builder dayOfMonth(Integer dayfMonth) {
-            this.dayOfMonth = dayfMonth;
+        public ScheduleDto.Builder dayOfMonth(Integer dayOfMonth) {
+            this.dayOfMonth = dayOfMonth;
             return this;
         }
 
@@ -50,8 +50,14 @@ public record ScheduleDto(
             return this;
         }
 
+
+        public ScheduleDto.Builder timeSlots(List<TimeSlotDto> timeSlots) {
+            this.timeSlots = timeSlots;
+            return this;
+        }
+
         public ScheduleDto build() {
-            return new ScheduleDto(id, ownerId, dayOfMonth, dayOfWeek, timeSlots);
+            return new ScheduleDto(id, ownerId, month, dayOfMonth, dayOfWeek, timeSlots);
         }
     }
 }

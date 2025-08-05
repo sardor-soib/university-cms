@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Список сущностей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h1 th:text="${title}">Список</h1>
+    <nav>
+        <ul>
+            <li><a th:href="@{/}">Главная</a></li>
+            <!-- Добавьте другие ссылки по необходимости -->
+        </ul>
+    </nav>
+</header>
+<main>
+    <table>
+        <thead>
+        <tr>
+            <th th:each="header : ${headers}" th:text="${header}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="entity : ${entities}">
+            <td th:each="field : ${fields}" th:text="${#fields.field(entity, field)}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

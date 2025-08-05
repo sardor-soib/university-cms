@@ -3,7 +3,6 @@ package ua.foxminded.university_cms.web.dto;
 import ua.foxminded.university_cms.repository.entity.Student;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 public record GroupDto(
         Long id,

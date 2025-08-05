@@ -1,17 +1,9 @@
 package ua.foxminded.university_cms.repository.entity;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.DayOfWeek;
+import java.time.Month;
 import java.util.List;
 
 @Entity
@@ -26,6 +18,9 @@ public class Schedule {
     @OneToOne
     @JoinColumn(name = "owner", nullable = false)
     private User owner;
+
+    @Column(name = "month", nullable = false)
+    private Month month;
 
     @Column(name = "day_of_month", nullable = false)
     private Integer dayOfMonth;

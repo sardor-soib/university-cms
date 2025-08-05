@@ -3,11 +3,10 @@ package ua.foxminded.university_cms.service;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface Schedulable {
 
-    ScheduleDto findDailySchedule(Long ownerId);
+    ScheduleDto findDailySchedule(Long ownerId, Integer dayOfMonth);
 
-    List<ScheduleDto> findMonthlySchedule(Long ownerId);
+    List<ScheduleDto> findMonthlySchedule(Long ownerId, Integer month);
 }

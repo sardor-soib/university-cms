@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS courses (
 -- Groups table
 CREATE TABLE IF NOT EXISTS groups (
     group_id BIGSERIAL PRIMARY KEY,
-    group_name VARCHAR(5) NOT NULL UNIQUE,
+    group_name VARCHAR(5) NOT NULL UNIQUE
 );
 
 -- Timeslots table

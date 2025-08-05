@@ -8,9 +8,12 @@ import ua.foxminded.university_cms.repository.ScheduleRepository;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.service.Schedulable;
 import ua.foxminded.university_cms.service.ScheduleManager;
+import ua.foxminded.university_cms.service.TimeSlotManager;
+import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
 import ua.foxminded.university_cms.service.mapper.ScheduleMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
+import java.time.Month;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,30 +24,49 @@ public class ScheduleService implements Schedulable, ScheduleManager {
 
     ScheduleRepository scheduleRepository;
     ScheduleMapper scheduleMapper;
+    TimeSlotManager timeSlotService;
 
     @Autowired
-    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleMapper scheduleMapper) {
+    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleMapper scheduleMapper, TimeSlotManager timeSlotService) {
         this.scheduleRepository = scheduleRepository;
         this.scheduleMapper = scheduleMapper;
+        this.timeSlotService = timeSlotService;
     }
 
     @Override
-    public ScheduleDto findDailySchedule(Long ownerId) {
+    public boolean isExists(Long id) {
+        logger.info("Checking if schedule exists for owner {}", id);
+        return scheduleRepository.existsById(id);
+    }
+
+    @Override
+    public ScheduleDto create(ScheduleDto scheduleDto) {
+        logger.info("Creating schedule for owner {}", scheduleDto.ownerId());
+        Schedule schedule = scheduleMapper.toEntity(scheduleDto);
+        scheduleRepository.save(schedule);
+        return scheduleDto;
+    }
+
+    @Override
+    public ScheduleDto findDailySchedule(Long ownerId, Integer dayOfMonth) {
         logger.info("Getting schedule for owner {}", ownerId);
-        Optional<Schedule> schedule = scheduleRepository.findDailySchedule(ownerId);
+        Optional<Schedule> schedule = scheduleRepository.findByOwnerIdAndDayOfMonth(ownerId, dayOfMonth);
         return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
     }
 
     @Override
-    public List<ScheduleDto> findMonthlySchedule(Long ownerId) {
+    public List<ScheduleDto> findMonthlySchedule(Long ownerId, Integer month) {
         logger.info("Getting monthly schedule for owner {}", ownerId);
-        Optional<List<Schedule>> schedules = scheduleRepository.findMonthlySchedule(ownerId);
+        Optional<List<Schedule>> schedules = scheduleRepository.findByOwnerIdAndMonth(ownerId, Month.of(month));
         return schedules.map(scheduleMapper::toDtoList).orElseGet(List::of);
     }
 
     @Override
-    public ScheduleDto save(ScheduleDto scheduleDto) {
-        logger.info("Saving schedule for owner {}", scheduleDto.ownerId());
+    public ScheduleDto update(Long id, ScheduleDto scheduleDto) {
+        logger.info("Updating schedule for owner {}", scheduleDto.ownerId());
+        if (!isExists(id)) {
+            throw new ResourceNotFoundException("Schedule not found for owner " + id);
+        }
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
         scheduleRepository.save(schedule);
         return scheduleDto;

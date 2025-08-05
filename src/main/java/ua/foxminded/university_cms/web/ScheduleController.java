@@ -6,7 +6,6 @@ import ua.foxminded.university_cms.service.ScheduleManager;
 import ua.foxminded.university_cms.service.impl.ScheduleService;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
-
 import java.util.List;
 
 @RestController
@@ -21,18 +20,18 @@ public class ScheduleController {
     }
 
     @PostMapping
-    public ScheduleDto create(@RequestBody ScheduleDto scheduleDto){
-        return scheduleService.save(scheduleDto);
+    public ScheduleDto create(@RequestBody ScheduleDto scheduleDto) {
+        return scheduleService.create(scheduleDto);
     }
 
-    @GetMapping("/{ownerId}")
-    public ScheduleDto findDailySchedule(@PathVariable Long ownerId) {
-        return scheduleService.findDailySchedule(ownerId);
+    @GetMapping("/{ownerId}/{dayOfMonth}")
+    public ScheduleDto findDailySchedule(@PathVariable Long ownerId, @PathVariable Integer dayOfMonth) {
+        return scheduleService.findDailySchedule(ownerId, dayOfMonth);
     }
 
-    @GetMapping("/{ownerId}")
-    public List<ScheduleDto> findMonthlySchedule(@PathVariable Long ownerId) {
-        return scheduleService.findMonthlySchedule(ownerId);
+    @GetMapping("/{ownerId}/{month}")
+    public List<ScheduleDto> findMonthlySchedule(@PathVariable Long ownerId, @PathVariable Integer month) {
+        return scheduleService.findMonthlySchedule(ownerId, month);
     }
 
     @GetMapping("/{id}")

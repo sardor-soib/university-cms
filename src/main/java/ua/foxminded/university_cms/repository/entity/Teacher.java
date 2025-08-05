@@ -1,10 +1,6 @@
 package ua.foxminded.university_cms.repository.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import ua.foxminded.university_cms.repository.Role;
 
 import java.util.HashSet;

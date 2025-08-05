@@ -27,19 +27,36 @@ public class TimeSlotManagerService implements TimeSlotManager {
     }
 
     @Override
-    public Optional<List<TimeSlotDto>> getTimeSlotsByScheduleId(TimeSlotDto timeSlotDto) {
-        logger.trace("Getting time slots for schedule ID {}", timeSlotDto.scheduleId());
-        return timeSlotRepository.findByScheduleId(timeSlotDto.scheduleId()).map(timeSlotMapper::toDtoList);
+    public TimeSlotDto findById(Long id) {
+        logger.info("Getting time slot by ID {}", id);
+        return timeSlotRepository.findById(id)
+                .map(timeSlotMapper::toDto).orElse(TimeSlotDto.builder().build());
     }
 
-    public TimeSlotDto save(TimeSlotDto timeSlotDto) {
-        logger.trace("Saving time slot {}", timeSlotDto);
+    @Override
+    public List<TimeSlotDto> findByScheduleId(Long scheduleId) {
+        logger.info("Getting time slots for schedule ID {}", scheduleId);
+        Optional<List<TimeSlot>> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
+        return timeSlots.map(timeSlotMapper::toDtoList).orElseGet(List::of);
+    }
+
+    public TimeSlotDto create(TimeSlotDto timeSlotDto) {
+        logger.info("Creating time slot {}", timeSlotDto);
         TimeSlot timeSlot = timeSlotMapper.toEntity(timeSlotDto);
         return timeSlotMapper.toDto(timeSlotRepository.save(timeSlot));
     }
 
-    public void remove(TimeSlotDto timeSlotDto) {
-        logger.trace("Removing time slot with ID {}", timeSlotDto.id());
-        timeSlotRepository.deleteById(timeSlotDto.id());
+    public TimeSlotDto update(Long id, TimeSlotDto timeSlotDto) {
+        logger.info("Updating time slot {}", timeSlotDto);
+        if (!timeSlotRepository.existsById(id)) {
+            throw new IllegalArgumentException(String.format("Time slot with ID %d not found", id));
+        }
+        TimeSlot timeSlot = timeSlotMapper.toEntity(timeSlotDto);
+        return timeSlotMapper.toDto(timeSlotRepository.save(timeSlot));
+    }
+
+    public void remove(Long id) {
+        logger.info("Removing time slot with ID {}", id);
+        timeSlotRepository.deleteById(id);
     }
 }

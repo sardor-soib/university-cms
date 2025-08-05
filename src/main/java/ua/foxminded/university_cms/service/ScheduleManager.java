@@ -3,15 +3,18 @@ package ua.foxminded.university_cms.service;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ScheduleManager {
 
-    ScheduleDto findDailySchedule(Long ownerId);
+    boolean isExists(Long id);
 
-    List<ScheduleDto> findMonthlySchedule(Long ownerId);
+    ScheduleDto create(ScheduleDto scheduleDto);
 
-    ScheduleDto save(ScheduleDto scheduleDto);
+    ScheduleDto findDailySchedule(Long ownerId, Integer dayOfMonth);
+
+    List<ScheduleDto> findMonthlySchedule(Long ownerId, Integer month);
+
+    ScheduleDto update(Long id, ScheduleDto scheduleDto);
 
     void remove(Long id);
 }

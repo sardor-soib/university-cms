@@ -47,7 +47,7 @@ public class CourseService implements CourseManager {
     @Override
     public CourseDto findById(Long id) {
         logger.info("Getting course by Id {}", id);
-        Optional <Course> course = courseRepository.findById(id);
+        Optional<Course> course = courseRepository.findById(id);
         return course.map(courseMapper::toDto).orElse(CourseDto.builder().build());
     }
 
@@ -78,7 +78,7 @@ public class CourseService implements CourseManager {
     @Override
     public void remove(Long id) {
         logger.info("Removing course with ID {}", id);
-        if(!isExist(id)){
+        if (!isExist(id)) {
             throw new ResourceNotFoundException(String.format("Course with id: %d not found", id));
         }
         courseRepository.deleteById(id);

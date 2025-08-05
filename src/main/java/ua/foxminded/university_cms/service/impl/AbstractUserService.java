@@ -16,11 +16,10 @@ import java.util.function.Supplier;
 
 public abstract class AbstractUserService<E extends User, D extends UserDto> implements UserManager<D> {
 
+    private static final Logger logger = LoggerFactory.getLogger(AbstractUserService.class);
     private final UserRepository<E> userRepository;
     private final UserMapper<E, D> userMapper;
     private final Supplier<D> dtoBuilder;
-
-    private static final Logger logger = LoggerFactory.getLogger(AbstractUserService.class);
 
     @Autowired
     protected AbstractUserService(UserRepository<E> userRepository, UserMapper<E, D> userMapper, Supplier<D> dtoBuilder) {
@@ -35,7 +34,7 @@ public abstract class AbstractUserService<E extends User, D extends UserDto> imp
 
     public D create(D dto) {
         logger.info("Creating user {}", dto);
-        if(dto.getId() != null && userRepository.existsById(dto.getId())) {
+        if (dto.getId() != null && userRepository.existsById(dto.getId())) {
             throw new ResourceAlreadyExistsException(String.format("User with ID %d already exists", dto.getId()));
         }
         E user = userMapper.toEntity(dto);
@@ -80,7 +79,7 @@ public abstract class AbstractUserService<E extends User, D extends UserDto> imp
     @Override
     public void remove(Long id) {
         logger.info("Removing user with ID {}", id);
-        if(!isExist(id)) {
+        if (!isExist(id)) {
             throw new ResourceNotFoundException(String.format("User with ID %d does not exist", id));
         }
         userRepository.deleteById(id);

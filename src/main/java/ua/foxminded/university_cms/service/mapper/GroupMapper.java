@@ -1,8 +1,10 @@
 package ua.foxminded.university_cms.service.mapper;
 
+import org.springframework.stereotype.Component;
 import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
+@Component
 public class GroupMapper implements EntityDtoMapper<Group, GroupDto> {
 
     @Override

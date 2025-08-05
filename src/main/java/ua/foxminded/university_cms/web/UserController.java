@@ -44,7 +44,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserDto update(@PathVariable Long id, @RequestBody UserDto userDto)  {
+    public UserDto update(@PathVariable Long id, @RequestBody UserDto userDto) {
         if (!Objects.equals(userDto.getId(), id)) {
             throw new IllegalArgumentException("Invalid ID provided");
         }
