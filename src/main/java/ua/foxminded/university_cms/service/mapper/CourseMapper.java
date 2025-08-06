@@ -2,7 +2,6 @@ package ua.foxminded.university_cms.service.mapper;
 
 import org.springframework.stereotype.Component;
 import ua.foxminded.university_cms.repository.entity.Course;
-import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
 @Component

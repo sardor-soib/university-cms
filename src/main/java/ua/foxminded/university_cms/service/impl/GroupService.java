@@ -3,14 +3,19 @@ package ua.foxminded.university_cms.service.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.GroupRepository;
+import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.service.GroupManager;
+import ua.foxminded.university_cms.service.exception.ResourceAlreadyExistsException;
+import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
 import ua.foxminded.university_cms.service.mapper.GroupMapper;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class GroupService implements GroupManager {
 
     private static final Logger logger = LoggerFactory.getLogger(GroupService.class);
@@ -24,20 +29,76 @@ public class GroupService implements GroupManager {
         this.groupMapper = groupMapper;
     }
 
-    public boolean isExist(GroupDto groupDto) {
-        logger.info("Checking if group with ID {} exists", groupDto.id());
-        return groupRepository.existsById(groupDto.id());
+    @Override
+    public boolean isExist(Long id) {
+        logger.info("Checking if group with ID {} exists", id);
+        return groupRepository.existsById(id);
     }
 
     @Override
-    public Optional<List<GroupDto>> findByName(GroupDto groupDto) {
-        logger.info("Finding group by name {}", groupDto.name());
-        return groupRepository.findByName(groupDto.name()).map(groupMapper::toDtoList);
+    public GroupDto create(GroupDto groupDto) {
+        logger.info("Creating group {}", groupDto);
+        if (groupDto.id() != null && groupRepository.existsById(groupDto.id())) {
+            throw new ResourceAlreadyExistsException("Group with id already exists: " + groupDto.id());
+        }
+        return groupMapper.toDto(groupRepository.save(groupMapper.toEntity(groupDto)));
     }
 
     @Override
-    public Optional<List<GroupDto>> findByStudentCount(Integer count) {
+    public GroupDto findById(Long id) {
+        logger.info("Getting group by Id {}", id);
+        Optional<Group> group = groupRepository.findById(id);
+        return group.map(groupMapper::toDto).orElse(GroupDto.builder().build());
+    }
+
+    @Override
+    public List<GroupDto> findByName(String name) {
+        logger.info("Finding groups by name {}", name);
+        Optional<List<Group>> groups = groupRepository.findByName(name);
+        return groups.map(groupMapper::toDtoList)
+                .orElseGet(List::of);
+    }
+
+    @Override
+    public List<GroupDto> findByStudentCount(Integer count) {
         logger.info("Finding groups by student count {}", count);
-        return groupRepository.findByStudentCount(count).map(groupMapper::toDtoList);
+        Optional<List<Group>> groups = groupRepository.findByStudentCount(count);
+        return groups.map(groupMapper::toDtoList)
+                .orElseGet(List::of);
+    }
+
+    @Override
+    public List<GroupDto> findAll() {
+        logger.info("Retrieving all groups");
+        return groupMapper.toDtoList(groupRepository.findAll());
+    }
+
+    @Override
+    public GroupDto update(Long id, GroupDto groupDto) {
+        if (!isExist(id)) {
+            throw new ResourceNotFoundException(String.format("Group not found with id: %d", id));
+        }
+        Group group = groupMapper.toEntity(groupDto);
+        group.setId(id);
+        return groupMapper.toDto(groupRepository.save(group));
+    }
+
+    @Override
+    public void remove(Long id) {
+        logger.info("Removing group with ID {}", id);
+        if (!isExist(id)) {
+            throw new ResourceNotFoundException(String.format("Group with id: %d not found", id));
+        }
+        groupRepository.deleteById(id);
+    }
+
+    void addStudentToGroup(Long groupId, Long studentId) {
+        logger.info("Adding student with ID {} to group with ID {}", studentId, groupId);
+        groupRepository.addStudentToGroup(groupId, studentId);
+    }
+
+    void removeStudentFromGroup(Long groupId, Long studentId) {
+        logger.info("Removing student with ID {} from group with ID {}", studentId, groupId);
+        groupRepository.removeStudentFromGroup(groupId, studentId);
     }
 }

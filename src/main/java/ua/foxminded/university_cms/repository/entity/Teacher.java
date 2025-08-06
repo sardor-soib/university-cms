@@ -1,17 +1,15 @@
 package ua.foxminded.university_cms.repository.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
+import ua.foxminded.university_cms.repository.HasCourse;
 import ua.foxminded.university_cms.repository.Role;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-public class Teacher extends User {
+@DiscriminatorValue("TEACHER")
+public class Teacher extends User implements HasCourse {
 
     @ManyToOne
     @JoinColumn(name = "schedule_id")
@@ -23,7 +21,7 @@ public class Teacher extends User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "course_id")
     )
-    private Set<Course> teachingCourses = new HashSet<>();
+    private Set<Course> courses = new HashSet<>();
 
     public Teacher() {
         super();
@@ -35,12 +33,13 @@ public class Teacher extends User {
         this.role = Role.TEACHER;
     }
 
-    public Set<Course> getTeachingCourses() {
-        return teachingCourses;
+    @Override
+    public Set<Course> getCourses() {
+        return courses;
     }
 
-    public void setTeachingCourses(Set<Course> teachingCourses) {
-        this.teachingCourses = teachingCourses;
+    public void setCourses(Set<Course> courses) {
+        this.courses = courses;
     }
 
     public Schedule getSchedule() {

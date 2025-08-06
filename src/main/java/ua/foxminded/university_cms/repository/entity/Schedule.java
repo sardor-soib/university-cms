@@ -1,17 +1,9 @@
 package ua.foxminded.university_cms.repository.entity;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.DayOfWeek;
+import java.time.Month;
 import java.util.List;
 
 @Entity
@@ -24,8 +16,11 @@ public class Schedule {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "owner", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
+
+    @Column(name = "month", nullable = false)
+    private Month month;
 
     @Column(name = "day_of_month", nullable = false)
     private Integer dayOfMonth;
@@ -41,9 +36,10 @@ public class Schedule {
 
     }
 
-    public Schedule(Long id, User owner, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
+    public Schedule(Long id, User owner, Month month, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
         this.id = id;
         this.owner = owner;
+        this.month = month;
         this.dayOfMonth = dayOfMonth;
         this.dayOfWeek = dayOfWeek;
         this.timeSlots = timeSlots;
@@ -87,5 +83,13 @@ public class Schedule {
 
     public void setTimeSlots(List<TimeSlot> timeSlots) {
         this.timeSlots = timeSlots;
+    }
+
+    public Month getMonth() {
+        return month;
+    }
+
+    public void setMonth(Month month) {
+        this.month = month;
     }
 }

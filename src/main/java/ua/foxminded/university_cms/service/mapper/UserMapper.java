@@ -3,7 +3,6 @@ package ua.foxminded.university_cms.service.mapper;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.User;
 import ua.foxminded.university_cms.repository.entity.UserFactory;
-import ua.foxminded.university_cms.service.EntityDtoMapper;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
 public interface UserMapper<E extends User, D extends UserDto> extends EntityDtoMapper<E, D> {

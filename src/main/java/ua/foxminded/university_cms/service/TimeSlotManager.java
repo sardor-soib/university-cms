@@ -3,14 +3,19 @@ package ua.foxminded.university_cms.service;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface TimeSlotManager {
 
-    Optional<List<TimeSlotDto>> getTimeSlotsByScheduleId(TimeSlotDto timeSlotDto);
+    TimeSlotDto findById(Long id);
 
-    TimeSlotDto save(TimeSlotDto timeSlotDto);
+    List<TimeSlotDto> findByScheduleId(Long scheduleId);
 
-    void remove(TimeSlotDto timeSlotDto);
+    List<TimeSlotDto> findAll();
+
+    TimeSlotDto create(TimeSlotDto timeSlotDto);
+
+    TimeSlotDto update(Long id, TimeSlotDto timeSlotDto);
+
+    void remove(Long id);
 
 }

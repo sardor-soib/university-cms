@@ -1,20 +1,22 @@
 package ua.foxminded.university_cms.service;
 
-import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface CourseManager {
 
-    boolean isExist(CourseDto courseDto);
+    boolean isExist(Long id);
 
-    public Optional<Course> findById(CourseDto courseDto);
+    CourseDto create(CourseDto courseDto);
 
-    Optional<List<CourseDto>> findByName(CourseDto courseDto);
+    CourseDto findById(Long id);
 
-    CourseDto save(CourseDto courseDto);
+    List<CourseDto> findByName(String name);
 
-    void remove(CourseDto courseDto);
+    List<CourseDto> findAll();
+
+    CourseDto update(Long id, CourseDto courseDto);
+
+    void remove(Long id);
 }

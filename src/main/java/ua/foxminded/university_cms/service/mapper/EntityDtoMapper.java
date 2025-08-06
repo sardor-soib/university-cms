@@ -1,4 +1,4 @@
-package ua.foxminded.university_cms.service;
+package ua.foxminded.university_cms.service.mapper;
 
 import org.springframework.stereotype.Component;
 

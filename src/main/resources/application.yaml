@@ -20,12 +20,18 @@ spring:
     create-schemas: true
     schemas: university_cms
     baseline-on-migrate: true
+  thymeleaf:
+    cache: false
+    enabled: true
+    prefix: classpath:/templates/
+    suffix: .html
 
 logging:
   level:
     root: INFO
-    ua.foxminded: INFO
-    org.springframework: INFO
+    ua.foxminded: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.boot.autoconfigure.web: DEBUG
     org.hibernate: INFO
     org.flywaydb: INFO
   pattern:
