@@ -62,6 +62,12 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
+    public List<ScheduleDto> findAll() {
+        logger.info("Getting all schedules");
+        return scheduleMapper.toDtoList(scheduleRepository.findAll());
+    }
+
+    @Override
     public ScheduleDto update(Long id, ScheduleDto scheduleDto) {
         logger.info("Updating schedule for owner {}", scheduleDto.ownerId());
         if (!isExists(id)) {

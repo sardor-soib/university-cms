@@ -1,33 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="${title}">Список сущностей</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Students')}"><title>Students - University CMS</title></head>
 <body>
-<header>
-    <h1 th:text="${title}">Список</h1>
-    <nav>
-        <ul>
-            <li><a th:href="@{/}">Главная</a></li>
-            <!-- Добавьте другие ссылки по необходимости -->
-        </ul>
-    </nav>
-</header>
-<main>
-    <table>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="container mt-4">
+    <h1>Students</h1>
+    <table class="table table-striped">
         <thead>
         <tr>
-            <th th:each="header : ${headers}" th:text="${header}"></th>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Alias</th>
+            <th>Email</th>
+            <th>Major</th>
+            <th>Year</th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="entity : ${entities}">
-            <td th:each="field : ${fields}" th:text="${#fields.field(entity, field)}"></td>
+        <tr th:each="student : ${students}">
+            <td th:text="${student.id}"></td>
+            <td th:text="${student.fullName}"></td>
+            <td th:text="${student.alias}"></td>
+            <td th:text="${student.email}"></td>
+            <td th:text="${student.major}"></td>
+            <td th:text="${student.year}"></td>
         </tr>
         </tbody>
     </table>
-</main>
+</div>
 </body>
 </html>

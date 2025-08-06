@@ -1,13 +1,15 @@
 package ua.foxminded.university_cms.repository.entity;
 
 import jakarta.persistence.*;
+import ua.foxminded.university_cms.repository.HasCourse;
 import ua.foxminded.university_cms.repository.Role;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-public class Student extends User {
+@DiscriminatorValue("STUDENT")
+public class Student extends User implements HasCourse {
 
     @Column(name = "major", nullable = false)
     private String major;
@@ -69,6 +71,7 @@ public class Student extends User {
         this.schedule = schedule;
     }
 
+    @Override
     public Set<Course> getCourses() {
         return courses;
     }

@@ -29,8 +29,9 @@ spring:
 logging:
   level:
     root: INFO
-    ua.foxminded: INFO
-    org.springframework: INFO
+    ua.foxminded: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.boot.autoconfigure.web: DEBUG
     org.hibernate: INFO
     org.flywaydb: INFO
   pattern:

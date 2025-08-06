@@ -5,7 +5,8 @@ import ua.foxminded.university_cms.repository.Role;
 
 @Entity
 @Table(name = "users", schema = "university_cms")
-@Inheritance(strategy = InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "user_type")
 public abstract class User {
 
     @Id

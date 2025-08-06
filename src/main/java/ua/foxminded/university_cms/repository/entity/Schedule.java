@@ -16,7 +16,7 @@ public class Schedule {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "owner", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
     @Column(name = "month", nullable = false)
@@ -36,9 +36,10 @@ public class Schedule {
 
     }
 
-    public Schedule(Long id, User owner, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
+    public Schedule(Long id, User owner, Month month, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
         this.id = id;
         this.owner = owner;
+        this.month = month;
         this.dayOfMonth = dayOfMonth;
         this.dayOfWeek = dayOfWeek;
         this.timeSlots = timeSlots;
@@ -82,5 +83,13 @@ public class Schedule {
 
     public void setTimeSlots(List<TimeSlot> timeSlots) {
         this.timeSlots = timeSlots;
+    }
+
+    public Month getMonth() {
+        return month;
+    }
+
+    public void setMonth(Month month) {
+        this.month = month;
     }
 }

@@ -3,7 +3,7 @@ package ua.foxminded.university_cms.repository.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "courses", schema = "university_cms")
+@Table(name = "courses")
 public class Course {
 
     @Id

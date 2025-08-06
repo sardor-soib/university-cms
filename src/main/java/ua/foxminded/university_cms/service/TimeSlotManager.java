@@ -10,6 +10,8 @@ public interface TimeSlotManager {
 
     List<TimeSlotDto> findByScheduleId(Long scheduleId);
 
+    List<TimeSlotDto> findAll();
+
     TimeSlotDto create(TimeSlotDto timeSlotDto);
 
     TimeSlotDto update(Long id, TimeSlotDto timeSlotDto);

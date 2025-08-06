@@ -74,7 +74,6 @@ public class CourseService implements CourseManager {
         return courseMapper.toDto(courseRepository.save(course));
     }
 
-
     @Override
     public void remove(Long id) {
         logger.info("Removing course with ID {}", id);

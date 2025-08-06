@@ -40,6 +40,12 @@ public class TimeSlotManagerService implements TimeSlotManager {
         return timeSlots.map(timeSlotMapper::toDtoList).orElseGet(List::of);
     }
 
+    @Override
+    public List<TimeSlotDto> findAll() {
+        logger.info("Getting all time slots");
+        return timeSlotMapper.toDtoList(timeSlotRepository.findAll());
+    }
+
     public TimeSlotDto create(TimeSlotDto timeSlotDto) {
         logger.info("Creating time slot {}", timeSlotDto);
         TimeSlot timeSlot = timeSlotMapper.toEntity(timeSlotDto);

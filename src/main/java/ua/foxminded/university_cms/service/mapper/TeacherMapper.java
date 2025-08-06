@@ -14,12 +14,12 @@ public class TeacherMapper implements UserMapper<Teacher, TeacherDto> {
 
     @Override
     public TeacherDto toDto(Teacher teacher) {
-        Set<Long> courseIds = teacher.getTeachingCourses().stream()
+        Set<Long> courseIds = teacher.getCourses().stream()
                 .map(Course::getId)
                 .collect(Collectors.toSet());
 
         return fillUserDto(teacher, TeacherDto.builder())
-                .scheduleId(teacher.getSchedule().getId())
+                .scheduleId(teacher.getSchedule() != null ? teacher.getSchedule().getId() : null)
                 .courses(courseIds)
                 .build();
     }
@@ -40,7 +40,7 @@ public class TeacherMapper implements UserMapper<Teacher, TeacherDto> {
                 })
                 .collect(Collectors.toSet())
                 : Set.of();
-        teacher.setTeachingCourses(courses);
+        teacher.setCourses(courses);
 
         return teacher;
     }

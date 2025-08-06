@@ -12,7 +12,7 @@ public class TimeSlot {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "time_slot_id", nullable = false)
+    @Column(name = "timeslot_id", nullable = false)
 
     private Long id;
 

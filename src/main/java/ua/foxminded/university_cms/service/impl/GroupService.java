@@ -91,4 +91,14 @@ public class GroupService implements GroupManager {
         }
         groupRepository.deleteById(id);
     }
+
+    void addStudentToGroup(Long groupId, Long studentId) {
+        logger.info("Adding student with ID {} to group with ID {}", studentId, groupId);
+        groupRepository.addStudentToGroup(groupId, studentId);
+    }
+
+    void removeStudentFromGroup(Long groupId, Long studentId) {
+        logger.info("Removing student with ID {} from group with ID {}", studentId, groupId);
+        groupRepository.removeStudentFromGroup(groupId, studentId);
+    }
 }

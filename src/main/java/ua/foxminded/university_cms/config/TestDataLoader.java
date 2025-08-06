@@ -7,11 +7,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import ua.foxminded.university_cms.repository.CourseRepository;
-import ua.foxminded.university_cms.repository.GroupRepository;
-import ua.foxminded.university_cms.repository.UserRepository;
-import ua.foxminded.university_cms.repository.entity.Student;
-import ua.foxminded.university_cms.repository.entity.Teacher;
+import ua.foxminded.university_cms.repository.*;
+import ua.foxminded.university_cms.repository.entity.*;
+
+import java.util.List;
 
 @Component
 @EnableTransactionManagement
@@ -21,15 +20,26 @@ public class TestDataLoader implements ApplicationRunner {
     private static final Logger logger = LoggerFactory.getLogger(TestDataLoader.class);
     private final UserRepository<Student> studentRepository;
     private final UserRepository<Teacher> teacherRepository;
+    private final UserRepository<Admin> adminRepository;
     private final GroupRepository groupRepository;
     private final CourseRepository courseRepository;
+    private final ScheduleRepository scheduleRepository;
+    private final TimeSlotRepository timeSlotRepository;
 
-
-    public TestDataLoader(UserRepository<Student> studentRepository, UserRepository<Teacher> teacherRepository, GroupRepository groupRepository, CourseRepository courseRepository) {
+    public TestDataLoader(UserRepository<Student> studentRepository, 
+                         UserRepository<Teacher> teacherRepository,
+                         UserRepository<Admin> adminRepository,
+                         GroupRepository groupRepository, 
+                         CourseRepository courseRepository,
+                         ScheduleRepository scheduleRepository,
+                         TimeSlotRepository timeSlotRepository) {
         this.studentRepository = studentRepository;
         this.teacherRepository = teacherRepository;
+        this.adminRepository = adminRepository;
         this.groupRepository = groupRepository;
         this.courseRepository = courseRepository;
+        this.scheduleRepository = scheduleRepository;
+        this.timeSlotRepository = timeSlotRepository;
     }
 
     @Override
@@ -44,13 +54,23 @@ public class TestDataLoader implements ApplicationRunner {
     }
 
     private void loadTestData() {
+        List<Student> students = null;
+        List<Teacher> teachers = null;
+        List<Schedule> schedules = null;
+        
         if (studentRepository.count() == 0) {
             logger.info("Loading test students data...");
-            studentRepository.saveAll(TestDataProvider.getTestStudents());
+            students = TestDataProvider.getTestStudents();
+            studentRepository.saveAll(students);
         }
         if (teacherRepository.count() == 0) {
             logger.info("Loading test teachers data...");
-            teacherRepository.saveAll(TestDataProvider.getTestTeachers());
+            teachers = TestDataProvider.getTestTeachers();
+            teacherRepository.saveAll(teachers);
+        }
+        if (adminRepository.count() == 0) {
+            logger.info("Loading test admins data...");
+            adminRepository.saveAll(TestDataProvider.getTestAdmins());
         }
         if (groupRepository.count() == 0) {
             logger.info("Loading test groups data...");
@@ -59,6 +79,15 @@ public class TestDataLoader implements ApplicationRunner {
         if (courseRepository.count() == 0) {
             logger.info("Loading test courses data...");
             courseRepository.saveAll(TestDataProvider.getTestCourses());
+        }
+        if (scheduleRepository.count() == 0 && students != null && teachers != null) {
+            logger.info("Loading test schedules data...");
+            schedules = TestDataProvider.getTestSchedules(students, teachers);
+            scheduleRepository.saveAll(schedules);
+        }
+        if (timeSlotRepository.count() == 0 && schedules != null) {
+            logger.info("Loading test timeslots data...");
+            timeSlotRepository.saveAll(TestDataProvider.getTestTimeSlots(schedules));
         }
     }
 }

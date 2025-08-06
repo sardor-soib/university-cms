@@ -1,13 +1,8 @@
 package ua.foxminded.university_cms.web.dto;
 
-import ua.foxminded.university_cms.repository.entity.Student;
-
-import java.util.List;
-
 public record GroupDto(
         Long id,
-        String name,
-        List<Student> students
+        String name
 ) {
 
     public static GroupDto.Builder builder() {
@@ -17,7 +12,6 @@ public record GroupDto(
     public static class Builder {
         private Long id;
         private String name;
-        private List<Student> students;
 
         public GroupDto.Builder id(Long id) {
             this.id = id;
@@ -29,13 +23,8 @@ public record GroupDto(
             return this;
         }
 
-        public GroupDto.Builder students(List<Student> students) {
-            this.students = students;
-            return this;
-        }
-
         public GroupDto build() {
-            return new GroupDto(id, name, students);
+            return new GroupDto(id, name);
         }
     }
 }

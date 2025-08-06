@@ -21,7 +21,7 @@ public class StudentMapper implements UserMapper<Student, StudentDto> {
         return fillUserDto(student, StudentDto.builder())
                 .major(student.getMajor())
                 .year(student.getYear())
-                .scheduleId(student.getSchedule().getId())
+                .scheduleId(student.getSchedule() != null ? student.getSchedule().getId() : null)
                 .courses(courseIds)
                 .build();
     }

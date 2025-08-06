@@ -14,15 +14,15 @@ import ua.foxminded.university_cms.web.dto.UserDto;
 import java.util.List;
 import java.util.function.Supplier;
 
-public abstract class AbstractUserService<E extends User, D extends UserDto> implements UserManager<D> {
+public abstract class UserService<E extends User, D extends UserDto> implements UserManager<D> {
 
-    private static final Logger logger = LoggerFactory.getLogger(AbstractUserService.class);
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository<E> userRepository;
     private final UserMapper<E, D> userMapper;
     private final Supplier<D> dtoBuilder;
 
     @Autowired
-    protected AbstractUserService(UserRepository<E> userRepository, UserMapper<E, D> userMapper, Supplier<D> dtoBuilder) {
+    protected UserService(UserRepository<E> userRepository, UserMapper<E, D> userMapper, Supplier<D> dtoBuilder) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.dtoBuilder = dtoBuilder;
