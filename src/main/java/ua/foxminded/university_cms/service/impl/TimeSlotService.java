@@ -13,15 +13,15 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class TimeSlotManagerService implements TimeSlotManager {
+public class TimeSlotService implements TimeSlotManager {
 
-    private static final Logger logger = LoggerFactory.getLogger(TimeSlotManagerService.class);
+    private static final Logger logger = LoggerFactory.getLogger(TimeSlotService.class);
 
 
     private final TimeSlotRepository timeSlotRepository;
     private final TimeSlotMapper timeSlotMapper;
 
-    TimeSlotManagerService(TimeSlotRepository timeSlotRepository, TimeSlotMapper timeSlotMapper) {
+    TimeSlotService(TimeSlotRepository timeSlotRepository, TimeSlotMapper timeSlotMapper) {
         this.timeSlotRepository = timeSlotRepository;
         this.timeSlotMapper = timeSlotMapper;
     }

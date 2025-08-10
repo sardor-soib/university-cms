@@ -10,10 +10,8 @@ import ua.foxminded.university_cms.repository.TeacherRepository;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.repository.entity.Student;
 import ua.foxminded.university_cms.repository.entity.Teacher;
-import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.CourseMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
-import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -35,7 +33,6 @@ class EnrollmentServiceTest {
 
     private EnrollmentService enrollmentService;
 
-    private UserDto userDto;
     private CourseDto courseDto;
     private Student student;
     private Teacher teacher;
@@ -45,8 +42,7 @@ class EnrollmentServiceTest {
     void setUp() {
         enrollmentService = new EnrollmentService(studentRepository, teacherRepository, courseMapper);
 
-        userDto = UserDto.builder().id(1L).fullName("John Doe").build();
-        courseDto = CourseDto.builder().id(1L).name("Math").description("Mathematics").build();
+        courseDto = new CourseDto(1L, "Math", "Mathematics");
 
         student = new Student();
         student.setId(1L);
@@ -62,22 +58,20 @@ class EnrollmentServiceTest {
     }
 
     @Test
-    void shouldReturnTrueWhenStudentIsEnrolledToCourse() throws ServiceException {
+    void shouldReturnTrueWhenStudentIsEnrolledToCourse() {
         student.getCourses().add(course);
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
-        when(courseMapper.toEntity(courseDto)).thenReturn(course);
 
-        boolean result = enrollmentService.isEnrolledToCourse(userDto, courseDto);
+        boolean result = enrollmentService.isEnrolledToCourse(1L, courseDto, "student");
 
         assertTrue(result);
     }
 
     @Test
-    void shouldReturnFalseWhenTeacherIsNotEnrolledToCourse() throws ServiceException {
+    void shouldReturnFalseWhenTeacherIsNotEnrolledToCourse() {
         when(teacherRepository.findById(1L)).thenReturn(Optional.of(teacher));
-        when(courseMapper.toEntity(courseDto)).thenReturn(course);
 
-        boolean result = enrollmentService.isEnrolledToCourse(userDto, courseDto);
+        boolean result = enrollmentService.isEnrolledToCourse(1L, courseDto, "teacher");
 
         assertFalse(result);
     }
@@ -85,20 +79,19 @@ class EnrollmentServiceTest {
     @Test
     void shouldThrowExceptionWhenUserNotFound() {
         when(studentRepository.findById(1L)).thenReturn(Optional.empty());
-        when(teacherRepository.findById(1L)).thenReturn(Optional.empty());
 
-        ServiceException exception = assertThrows(ServiceException.class,
-                () -> enrollmentService.isEnrolledToCourse(userDto, courseDto));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> enrollmentService.isEnrolledToCourse(1L, courseDto, "student"));
 
-        assertEquals("User not found with ID: 1", exception.getMessage());
+        assertEquals("Student with ID 1 not found", exception.getMessage());
     }
 
     @Test
-    void shouldEnrollStudentToCourse() throws ServiceException {
+    void shouldEnrollStudentToCourse() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(courseMapper.toEntity(courseDto)).thenReturn(course);
 
-        enrollmentService.enrollToCourse(userDto, courseDto);
+        enrollmentService.enrollToCourse(1L, courseDto, "student");
 
         assertTrue(student.getCourses().contains(course));
         verify(studentRepository).save(student);
@@ -106,36 +99,32 @@ class EnrollmentServiceTest {
 
 
     @Test
-    void shouldNotEnrollWhenAlreadyEnrolled() throws ServiceException {
+    void shouldNotEnrollWhenAlreadyEnrolled() {
         student.getCourses().add(course);
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
-        when(courseMapper.toEntity(courseDto)).thenReturn(course);
 
-        enrollmentService.enrollToCourse(userDto, courseDto);
+        enrollmentService.enrollToCourse(1L, courseDto, "student");
 
         verify(studentRepository, never()).save(any());
     }
 
 
     @Test
-    void shouldUnenrollTeacherFromCourse() throws ServiceException {
+    void shouldUnenrollTeacherFromCourse() {
         teacher.getCourses().add(course);
-        when(studentRepository.findById(1L)).thenReturn(Optional.empty());
         when(teacherRepository.findById(1L)).thenReturn(Optional.of(teacher));
-        when(courseMapper.toEntity(courseDto)).thenReturn(course);
 
-        enrollmentService.unenrollFromCourse(userDto, courseDto);
+        enrollmentService.unenrollFromCourse(1L, courseDto, "teacher");
 
         assertFalse(teacher.getCourses().contains(course));
         verify(teacherRepository).save(teacher);
     }
 
     @Test
-    void shouldNotUnenrollWhenNotEnrolled() throws ServiceException {
+    void shouldNotUnenrollWhenNotEnrolled() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
-        when(courseMapper.toEntity(courseDto)).thenReturn(course);
 
-        enrollmentService.unenrollFromCourse(userDto, courseDto);
+        enrollmentService.unenrollFromCourse(1L, courseDto, "student");
 
         verify(studentRepository, never()).save(any());
     }

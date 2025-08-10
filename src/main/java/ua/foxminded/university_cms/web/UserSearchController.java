@@ -8,7 +8,9 @@ import org.springframework.web.bind.annotation.RestController;
 import ua.foxminded.university_cms.service.impl.AdminService;
 import ua.foxminded.university_cms.service.impl.StudentService;
 import ua.foxminded.university_cms.service.impl.TeacherService;
-import ua.foxminded.university_cms.web.dto.UserDto;
+import ua.foxminded.university_cms.web.dto.AdminDto;
+import ua.foxminded.university_cms.web.dto.StudentDto;
+import ua.foxminded.university_cms.web.dto.TeacherDto;
 
 @RestController
 @RequestMapping("/api/users")
@@ -25,25 +27,30 @@ public class UserSearchController {
         this.teacherService = teacherService;
     }
 
-    @GetMapping("/search/alias/{alias}")
-    public UserDto findByAlias(@PathVariable String alias) {
-        UserDto user = adminService.findByAlias(alias);
-        if (user.getId() != null) return user;
-
-        user = studentService.findByAlias(alias);
-        if (user.getId() != null) return user;
-
-        return teacherService.findByAlias(alias);
+    @GetMapping("/admin/search/alias/{alias}")
+    public AdminDto findAdminByAlias(@PathVariable String alias) {
+        try {
+            return adminService.findByAlias(alias);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
-    @GetMapping("/search/email/{email}")
-    public UserDto findByEmail(@PathVariable String email) {
-        UserDto user = adminService.findByEmail(email);
-        if (user.getId() != null) return user;
+    @GetMapping("/student/search/alias/{alias}")
+    public StudentDto findStudentByAlias(@PathVariable String alias) {
+        try {
+            return studentService.findByAlias(alias);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
 
-        user = studentService.findByEmail(email);
-        if (user.getId() != null) return user;
-
-        return teacherService.findByEmail(email);
+    @GetMapping("/teacher/search/alias/{alias}")
+    public TeacherDto findTeacherByAlias(@PathVariable String alias) {
+        try {
+            return teacherService.findByAlias(alias);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }

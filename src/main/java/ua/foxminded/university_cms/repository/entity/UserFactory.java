@@ -5,7 +5,6 @@ import ua.foxminded.university_cms.repository.Role;
 public class UserFactory {
 
     private UserFactory() {
-
     }
 
     public static User getUser(Role role) {

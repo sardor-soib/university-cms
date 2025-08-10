@@ -11,15 +11,14 @@ import ua.foxminded.university_cms.repository.TeacherRepository;
 import ua.foxminded.university_cms.repository.entity.Student;
 import ua.foxminded.university_cms.repository.entity.Teacher;
 import ua.foxminded.university_cms.repository.entity.User;
-import ua.foxminded.university_cms.service.exception.ServiceException;
+import ua.foxminded.university_cms.service.EnrollmentManager;
 import ua.foxminded.university_cms.service.mapper.CourseMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
-import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.Optional;
 
 @Service
-public class EnrollmentService {
+public class EnrollmentService implements EnrollmentManager {
 
     private static final Logger logger = LoggerFactory.getLogger(EnrollmentService.class);
 
@@ -34,63 +33,63 @@ public class EnrollmentService {
         this.courseMapper = courseMapper;
     }
 
-    public boolean isEnrolledToCourse(@NotNull UserDto userDto, @NotNull CourseDto courseDto) throws ServiceException {
-        User user = getUserOrThrow(userDto.getId());
+    @Override
+    public boolean isEnrolledToCourse(@NotNull Long userId, @NotNull CourseDto courseDto, @NotNull String userType) {
+        User user = findUserByTypeAndId(userId, userType);
         if (user instanceof HasCourse hasCourseUser) {
-            return hasCourseUser.getCourses().contains(courseMapper.toEntity(courseDto));
+            return hasCourseUser.getCourses().stream()
+                .anyMatch(course -> course.getId().equals(courseDto.id()));
         }
         return false;
     }
 
-    public void enrollToCourse(@NotNull UserDto userDto, @NotNull CourseDto courseDto) throws ServiceException {
-        if (isEnrolledToCourse(userDto, courseDto)) {
-            logger.debug("User {} is already assigned to course {}", userDto.getId(), courseDto.id());
+    @Override
+    public void enrollToCourse(@NotNull Long userId, @NotNull CourseDto courseDto, @NotNull String userType) {
+        if (isEnrolledToCourse(userId, courseDto, userType)) {
+            logger.info("User {} is already enrolled to course {}", userId, courseDto.id());
             return;
         }
-
-        User user = getUserOrThrow(userDto.getId());
+        
+        User user = findUserByTypeAndId(userId, userType);
         if (user instanceof HasCourse hasCourseUser) {
             hasCourseUser.getCourses().add(courseMapper.toEntity(courseDto));
-            saveUser(user);
-            logger.debug("User {} enrolled to course {}", userDto.getId(), courseDto.id());
+            saveUser(user, userType);
+            logger.info("User {} enrolled to course {}", userId, courseDto.id());
         }
     }
 
-    public void unenrollFromCourse(@NotNull UserDto userDto, @NotNull CourseDto courseDto) throws ServiceException {
-        if (!isEnrolledToCourse(userDto, courseDto)) {
-            logger.debug("User {} is not assigned to course {}", userDto.getId(), courseDto.id());
+    @Override
+    public void unenrollFromCourse(@NotNull Long userId, @NotNull CourseDto courseDto, @NotNull String userType) {
+        if (!isEnrolledToCourse(userId, courseDto, userType)) {
+            logger.info("User {} is not enrolled to course {}", userId, courseDto.id());
             return;
         }
-
-        User user = getUserOrThrow(userDto.getId());
+        
+        User user = findUserByTypeAndId(userId, userType);
         if (user instanceof HasCourse hasCourseUser) {
-            hasCourseUser.getCourses().remove(courseMapper.toEntity(courseDto));
-            saveUser(user);
-            logger.debug("User {} unenrolled from course {}", userDto.getId(), courseDto.id());
+            hasCourseUser.getCourses().removeIf(course -> course.getId().equals(courseDto.id()));
+            saveUser(user, userType);
+            logger.info("User {} unenrolled from course {}", userId, courseDto.id());
         }
     }
 
-    private User getUserOrThrow(Long id) {
-        Optional<Student> student = studentRepository.findById(id);
-        if (student.isPresent()) {
-            return student.get();
-        }
-
-        Optional<Teacher> teacher = teacherRepository.findById(id);
-        if (teacher.isPresent()) {
-            return teacher.get();
-        }
-
-        throw new ServiceException(String.format("User not found with ID: %d", id));
+    private User findUserByTypeAndId(Long userId, String userType) {
+        return switch (userType.toLowerCase()) {
+            case "student" -> studentRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException(String.format("Student with ID %d not found", userId)));
+            case "teacher" -> teacherRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException(String.format("Teacher with ID %d not found", userId)));
+            default -> throw new IllegalArgumentException("Unknown user type: " + userType);
+        };
     }
 
-    private void saveUser(User user) {
-        if (user instanceof Student student) {
-            studentRepository.save(student);
-        } else if (user instanceof Teacher teacher) {
-            teacherRepository.save(teacher);
-        } else {
-            throw new ServiceException("Unsupported user type: " + user.getClass());
+    private void saveUser(User user, String userType) {
+        switch (userType.toLowerCase()) {
+            case "student" -> studentRepository.save((Student) user);
+            case "teacher" -> teacherRepository.save((Teacher) user);
+            default -> throw new IllegalArgumentException("Unknown user type: " + userType);
         }
     }
+
+
 }

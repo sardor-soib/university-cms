@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Home')}"></head>
+    <body>
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="content">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h1 class="mb-4">Dashboard</h1>
+                </div>
+            </div>
+            
+            <!-- Master Admin Dashboard -->
+            <div class="row" th:if="${username} == 'admin'">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Master Administrator</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Username:</strong></div>
+                                <div class="col-8">admin</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Role:</strong></div>
+                                <div class="col-8"><span class="badge bg-danger">Master Administrator</span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Privileges:</strong></div>
+                                <div class="col-8">Full System Access</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Admin Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/students}" class="btn btn-outline-primary">Manage Students</a>
+                                <a th:href="@{/teachers}" class="btn btn-outline-primary">Manage Teachers</a>
+                                <a th:href="@{/admins}" class="btn btn-outline-primary">Manage Admins</a>
+                                <a th:href="@{/courses}" class="btn btn-outline-primary">Manage Courses</a>
+                                <a th:href="@{/groups}" class="btn btn-outline-primary">Manage Groups</a>
+                                <a th:href="@{/schedules}" class="btn btn-outline-primary">Manage Schedules</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Regular User Dashboard -->
+            <div class="row" th:if="${user} != null and ${username} != 'admin'">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Profile Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Full Name:</strong></div>
+                                <div class="col-8" th:text="${user.fullName}">Name</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Username:</strong></div>
+                                <div class="col-8" th:text="${user.alias}">Username</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Email:</strong></div>
+                                <div class="col-8" th:text="${user.email}">Email</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Role:</strong></div>
+                                <div class="col-8"><span class="badge bg-primary" th:text="${userRole}">Role</span></div>
+                            </div>
+                            <div class="row mb-2" th:if="${user instanceof T(ua.foxminded.university_cms.repository.entity.Student)}">
+                                <div class="col-4"><strong>Major:</strong></div>
+                                <div class="col-8" th:text="${user.major}">Major</div>
+                            </div>
+                            <div class="row mb-2" th:if="${user instanceof T(ua.foxminded.university_cms.repository.entity.Student)}">
+                                <div class="col-4"><strong>Year:</strong></div>
+                                <div class="col-8" th:text="${user.year}">Year</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6" th:if="${userRole} == 'Teacher' or ${userRole} == 'Student'">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/courses}" class="btn btn-outline-primary">View Courses</a>
+                                <a th:href="@{/schedules}" class="btn btn-outline-primary">View Schedules</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-3">
+                        <div class="card-body text-center">
+                            <h6 class="card-title">System Status</h6>
+                            <span class="badge bg-success">Online</span>
+                            <p class="card-text mt-2 text-muted">Last login: <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm')}">Now</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    </body>
+</html>

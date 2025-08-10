@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Welcome')}"><title>Welcome - University CMS</title></head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Home')}"></head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
-
-<div class="container mt-4">
-    <h1>Welcome to My App</h1>
-    <p>Select an entity from the menu above.</p>
-</div>
+    <div th:replace="~{fragments/empty_navbar :: empty_navbar}"></div>
+    <div class="container mt-4">
+        <h1>Welcome to Schedule CMS</h1>
+        <p>Please login.</p>
+    </div>
 </body>
 </html>

@@ -1,25 +1,20 @@
 package ua.foxminded.university_cms.service.mapper;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
-@Component
-public class GroupMapper implements EntityDtoMapper<Group, GroupDto> {
+import java.util.List;
 
-    @Override
-    public GroupDto toDto(Group entity) {
-        return GroupDto.builder()
-                .id(entity.getId())
-                .name(entity.getName())
-                .build();
-    }
-
-    @Override
-    public Group toEntity(GroupDto dto) {
-        Group group = new Group();
-        group.setId(dto.id());
-        group.setName(dto.name());
-        return group;
-    }
+@Mapper(componentModel = "spring")
+public interface GroupMapper {
+    
+    GroupDto toDto(Group group);
+    
+    @Mapping(target = "students", ignore = true)
+    Group toEntity(GroupDto dto);
+    
+    List<GroupDto> toDtoList(List<Group> groups);
+    List<Group> toEntityList(List<GroupDto> dtos);
 }

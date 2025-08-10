@@ -2,28 +2,25 @@ package ua.foxminded.university_cms.web.dto;
 
 import java.util.Set;
 
-public class TeacherDto extends UserDto {
+public record TeacherDto(
+        Long id,
+        String fullName,
+        String alias,
+        String email,
+        String password,
+        String role,
+        Set<Long> courses,
+        Long scheduleId
+) {
 
-    private Set<Long> courses;
-
-    private Long scheduleId;
-
-    public static TeacherDto.Builder builder() {
-        return new TeacherDto.Builder();
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public Set<Long> getCourses() {
-        return courses;
-    }
+    public static class Builder extends BaseUserDtoBuilder<Builder>{
 
-    public Long getScheduleId() {
-        return scheduleId;
-    }
-
-    public static class Builder extends UserDto.Builder<Builder> {
-
-        Set<Long> courses;
-        Long scheduleId;
+        private Set<Long> courses;
+        private Long scheduleId;
 
         public Builder courses(Set<Long> courses) {
             this.courses = courses;
@@ -35,18 +32,8 @@ public class TeacherDto extends UserDto {
             return this;
         }
 
-        @Override
         public TeacherDto build() {
-            TeacherDto dto = new TeacherDto();
-            dto.id = this.id;
-            dto.fullName = fullName;
-            dto.alias = this.alias;
-            dto.email = this.email;
-            dto.password = this.password;
-            dto.role = this.role;
-            dto.courses = this.courses;
-            dto.scheduleId = scheduleId;
-            return dto;
+            return new TeacherDto(id, fullName, alias, email, password, role, courses, scheduleId);
         }
     }
 }

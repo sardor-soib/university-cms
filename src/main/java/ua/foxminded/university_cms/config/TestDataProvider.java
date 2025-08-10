@@ -43,7 +43,13 @@ public class TestDataProvider {
 
     static List<Student> getTestStudents() {
         logger.info("Generating test students data");
-        return java.util.stream.IntStream.range(0, 200)
+        
+        // Add basic student
+        List<Student> students = new java.util.ArrayList<>();
+        students.add(new Student(null, "Student User", "student", "student@example.com", "password", "Computer Science", 2));
+        
+        // Add random students
+        students.addAll(java.util.stream.IntStream.range(0, 199)
                 .mapToObj(i -> {
                     String fullName = firstNames[random.nextInt(20)] + " " + lastNames[random.nextInt(20)];
                     return new Student(
@@ -56,12 +62,20 @@ public class TestDataProvider {
                             random.nextInt(4) + 1
                     );
                 })
-                .toList();
+                .toList());
+        
+        return students;
     }
 
     static List<Teacher> getTestTeachers() {
         logger.info("Generating test teachers data");
-        return java.util.stream.IntStream.range(0, 10)
+        
+        // Add basic teacher
+        List<Teacher> teachers = new java.util.ArrayList<>();
+        teachers.add(new Teacher(null, "Teacher User", "teacher", "teacher@example.com", "password"));
+        
+        // Add random teachers
+        teachers.addAll(java.util.stream.IntStream.range(0, 9)
                 .mapToObj(i -> {
                     String fullName = firstNames[random.nextInt(20)] + " " + lastNames[random.nextInt(20)];
                     return new Teacher(
@@ -72,12 +86,20 @@ public class TestDataProvider {
                             "Password" + i
                     );
                 })
-                .toList();
+                .toList());
+        
+        return teachers;
     }
 
     static List<Admin> getTestAdmins() {
         logger.info("Generating test admins data");
-        return java.util.stream.IntStream.range(0, 3)
+        
+        // Add basic admin
+        List<Admin> admins = new java.util.ArrayList<>();
+        admins.add(new Admin(null, "Admin User", "admin", "admin@example.com", "password"));
+        
+        // Add random admins
+        admins.addAll(java.util.stream.IntStream.range(0, 2)
                 .mapToObj(i -> {
                     String fullName = firstNames[random.nextInt(20)] + " " + lastNames[random.nextInt(20)];
                     return new Admin(
@@ -88,17 +110,19 @@ public class TestDataProvider {
                             "Password" + i
                     );
                 })
-                .toList();
+                .toList());
+        
+        return admins;
     }
 
     static List<Group> getTestGroups() {
-        logger.trace("Generating test groups data");
+        logger.info("Generating test groups data");
         return groupNames.stream()
                 .map(name -> new Group(null, name)).toList();
     }
 
     static List<Course> getTestCourses() {
-        logger.trace("Generating test courses data");
+        logger.info("Generating test courses data");
         return courseNames.stream()
                 .map(name -> new Course(null, name, "Description for " + name)).toList();
     }

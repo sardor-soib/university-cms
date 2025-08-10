@@ -1,23 +1,21 @@
 package ua.foxminded.university_cms.web.dto;
 
-public class AdminDto extends UserDto {
-
-    public static AdminDto.Builder builder() {
-        return new AdminDto.Builder();
+public record AdminDto(
+        Long id,
+        String fullName,
+        String alias,
+        String email,
+        String password,
+        String role
+) {
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public static class Builder extends UserDto.Builder<Builder> {
+    public static class Builder extends BaseUserDtoBuilder<Builder> {
 
-        @Override
         public AdminDto build() {
-            AdminDto dto = new AdminDto();
-            dto.id = this.id;
-            dto.fullName = fullName;
-            dto.alias = this.alias;
-            dto.email = this.email;
-            dto.password = this.password;
-            dto.role = this.role;
-            return dto;
+            return new AdminDto(id, fullName, alias, email, password, role);
         }
     }
 }
