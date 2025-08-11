@@ -15,7 +15,6 @@ import ua.foxminded.university_cms.service.EnrollmentManager;
 import ua.foxminded.university_cms.service.mapper.CourseMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
-import java.util.Optional;
 
 @Service
 public class EnrollmentService implements EnrollmentManager {
@@ -38,7 +37,7 @@ public class EnrollmentService implements EnrollmentManager {
         User user = findUserByTypeAndId(userId, userType);
         if (user instanceof HasCourse hasCourseUser) {
             return hasCourseUser.getCourses().stream()
-                .anyMatch(course -> course.getId().equals(courseDto.id()));
+                    .anyMatch(course -> course.getId().equals(courseDto.id()));
         }
         return false;
     }
@@ -49,7 +48,7 @@ public class EnrollmentService implements EnrollmentManager {
             logger.info("User {} is already enrolled to course {}", userId, courseDto.id());
             return;
         }
-        
+
         User user = findUserByTypeAndId(userId, userType);
         if (user instanceof HasCourse hasCourseUser) {
             hasCourseUser.getCourses().add(courseMapper.toEntity(courseDto));
@@ -64,7 +63,7 @@ public class EnrollmentService implements EnrollmentManager {
             logger.info("User {} is not enrolled to course {}", userId, courseDto.id());
             return;
         }
-        
+
         User user = findUserByTypeAndId(userId, userType);
         if (user instanceof HasCourse hasCourseUser) {
             hasCourseUser.getCourses().removeIf(course -> course.getId().equals(courseDto.id()));
@@ -73,16 +72,20 @@ public class EnrollmentService implements EnrollmentManager {
         }
     }
 
+    // Retrieves a user entity based on their type (student or teacher) and ID
+    // Uses pattern matching to delegate to appropriate repository
     private User findUserByTypeAndId(Long userId, String userType) {
         return switch (userType.toLowerCase()) {
             case "student" -> studentRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException(String.format("Student with ID %d not found", userId)));
+                    .orElseThrow(() -> new RuntimeException(String.format("Student with ID %d not found", userId)));
             case "teacher" -> teacherRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException(String.format("Teacher with ID %d not found", userId)));
+                    .orElseThrow(() -> new RuntimeException(String.format("Teacher with ID %d not found", userId)));
             default -> throw new IllegalArgumentException("Unknown user type: " + userType);
         };
     }
 
+    // Persists user changes based on their type using appropriate repository
+    // Requires type casting due to generic repository constraints
     private void saveUser(User user, String userType) {
         switch (userType.toLowerCase()) {
             case "student" -> studentRepository.save((Student) user);

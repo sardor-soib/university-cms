@@ -2,18 +2,44 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Error')}"></head>
 <body>
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
-    
-    <div class="content">
-        <div class="container">
-            <div class="alert alert-danger">
-                <h2>Error</h2>
-                <p th:text="${error}">An error occurred</p>
-                <a th:href="@{/}" class="btn btn-primary">Go Home</a>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="error-container text-center">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-triangle" th:if="${errorCode == '404'}"></i>
+                    <i class="fas fa-lock" th:if="${errorCode == '403'}"></i>
+                    <i class="fas fa-times-circle" th:if="${errorCode == '500'}"></i>
+                    <i class="fas fa-exclamation-circle"
+                       th:unless="${errorCode == '404' or errorCode == '403' or errorCode == '500'}"></i>
+                </div>
+
+                <h1 class="error-title" th:text="${errorCode ?: 'Error'}">Error</h1>
+                <h2 class="error-message" th:text="${error ?: 'An error occurred'}">An error occurred</h2>
+
+                <p class="error-details" th:if="${errorDetails}" th:text="${errorDetails}">
+                    Error details
+                </p>
+
+                <!-- Debug info in development only -->
+                <div class="alert alert-warning mt-3" th:if="${debugInfo}">
+                    <strong>Debug Info:</strong>
+                    <pre th:text="${debugInfo}"></pre>
+                </div>
+
+                <div class="error-actions mt-4">
+                    <a class="btn btn-outline-primary me-2" href="javascript:history.back()">
+                        <i class="fas fa-arrow-left me-2"></i>Go Back
+                    </a>
+                    <a class="btn btn-primary" th:href="@{/}">
+                        <i class="fas fa-home me-2"></i>Home Page
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-    
-    <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
 </body>
 </html>

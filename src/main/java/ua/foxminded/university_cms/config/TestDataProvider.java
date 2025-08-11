@@ -43,11 +43,11 @@ public class TestDataProvider {
 
     static List<Student> getTestStudents() {
         logger.info("Generating test students data");
-        
+
         // Add basic student
         List<Student> students = new java.util.ArrayList<>();
-        students.add(new Student(null, "Student User", "student", "student@example.com", "password", "Computer Science", 2));
-        
+        students.add(new Student(null, "Student User", "student", "student@example.com", "student", "Computer Science", 2));
+
         // Add random students
         students.addAll(java.util.stream.IntStream.range(0, 199)
                 .mapToObj(i -> {
@@ -63,17 +63,17 @@ public class TestDataProvider {
                     );
                 })
                 .toList());
-        
+
         return students;
     }
 
     static List<Teacher> getTestTeachers() {
         logger.info("Generating test teachers data");
-        
+
         // Add basic teacher
         List<Teacher> teachers = new java.util.ArrayList<>();
-        teachers.add(new Teacher(null, "Teacher User", "teacher", "teacher@example.com", "password"));
-        
+        teachers.add(new Teacher(null, "Teacher User", "teacher", "teacher@example.com", "teacher"));
+
         // Add random teachers
         teachers.addAll(java.util.stream.IntStream.range(0, 9)
                 .mapToObj(i -> {
@@ -87,17 +87,17 @@ public class TestDataProvider {
                     );
                 })
                 .toList());
-        
+
         return teachers;
     }
 
     static List<Admin> getTestAdmins() {
         logger.info("Generating test admins data");
-        
+
         // Add basic admin
         List<Admin> admins = new java.util.ArrayList<>();
-        admins.add(new Admin(null, "Admin User", "admin", "admin@example.com", "password"));
-        
+        admins.add(new Admin(null, "Admin User", "admin", "admin@example.com", "adminc"));
+
         // Add random admins
         admins.addAll(java.util.stream.IntStream.range(0, 2)
                 .mapToObj(i -> {
@@ -111,7 +111,7 @@ public class TestDataProvider {
                     );
                 })
                 .toList());
-        
+
         return admins;
     }
 

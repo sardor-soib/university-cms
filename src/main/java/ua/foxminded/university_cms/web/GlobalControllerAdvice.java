@@ -3,6 +3,8 @@ package ua.foxminded.university_cms.web;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -10,7 +12,6 @@ import ua.foxminded.university_cms.service.impl.AdminService;
 import ua.foxminded.university_cms.service.impl.StudentService;
 import ua.foxminded.university_cms.service.impl.TeacherService;
 
-import java.security.Principal;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
@@ -29,40 +30,80 @@ public class GlobalControllerAdvice {
     }
 
     @ModelAttribute
-    public void addUserAttributes(Model model, Principal principal) {
-        if (principal != null) {
-            model.addAttribute("username", principal.getName());
+    public void addUserAttributes(Model model, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return;
+        }
 
-            // Handle master admin profile
-            if ("admin".equals(principal.getName())) {
-                model.addAttribute("userRole", "Administrator");
-                return;
-            }
+        String username = authentication.getName();
+        model.addAttribute("username", username);
 
-            Object userDto = null;
-            String userRole = null;
-            
+        // Handle master admin profile
+        if ("admin".equals(username)) {
+            model.addAttribute("userRole", "Administrator");
+            model.addAttribute("isAuthenticated", true);
+            return;
+        }
+
+        // Get user role from Spring Security authorities
+        String userRole = extractRoleFromAuthorities(authentication);
+        if (userRole != null) {
+            model.addAttribute("userRole", userRole);
+            model.addAttribute("isAuthenticated", true);
+
+            // Load user details based on role
             try {
-                userDto = adminService.findByAlias(principal.getName());
-                userRole = "Administrator";
-            } catch (RuntimeException e) {
-                try {
-                    userDto = studentService.findByAlias(principal.getName());
-                    userRole = "Student";
-                } catch (RuntimeException e2) {
-                    try {
-                        userDto = teacherService.findByAlias(principal.getName());
-                        userRole = "Teacher";
-                    } catch (RuntimeException e3) {
-                        // User not found in any service
-                    }
+                Object userDto = loadUserByRole(username, userRole);
+                if (userDto != null) {
+                    model.addAttribute("user", userDto);
                 }
+            } catch (Exception e) {
+                logger.warn("Failed to load user details for {}: {}", username, e.getMessage());
             }
-            
-            if (userDto != null) {
-                model.addAttribute("user", userDto);
-                model.addAttribute("userRole", userRole);
-            }
+        } else {
+            logger.warn("No role found for user: {}", username);
+        }
+    }
+
+    /**
+     * Extract user role from Spring Security authorities
+     */
+    private String extractRoleFromAuthorities(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring(5)) // Remove "ROLE_" prefix
+                .map(this::mapRoleToDisplayName)
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Map Spring Security role to display name
+     */
+    private String mapRoleToDisplayName(String role) {
+        return switch (role.toLowerCase()) {
+            case "admin" -> "Administrator";
+            case "student" -> "Student";
+            case "teacher" -> "Teacher";
+            default -> role;
+        };
+    }
+
+    /**
+     * Load user details based on role
+     */
+    private Object loadUserByRole(String username, String role) {
+        try {
+            return switch (role.toLowerCase()) {
+                case "administrator" -> adminService.findByAlias(username);
+                case "student" -> studentService.findByAlias(username);
+                case "teacher" -> teacherService.findByAlias(username);
+                default -> null;
+            };
+        } catch (Exception e) {
+            logger.debug("User {} not found in {} service: {}", username, role, e.getMessage());
+            return null;
         }
     }
 }

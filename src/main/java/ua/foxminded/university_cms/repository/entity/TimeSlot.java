@@ -9,11 +9,9 @@ import java.time.LocalTime;
 @Table(name = "timeslots", schema = "university_cms")
 public class TimeSlot {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "timeslot_id", nullable = false)
-
     private Long id;
 
     @Column(name = "start_time", nullable = false)

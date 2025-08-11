@@ -12,16 +12,17 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", uses = {TimeSlotMapper.class})
 public interface ScheduleMapper {
-    
+
     @Mapping(source = "owner.id", target = "ownerId")
     ScheduleDto toDto(Schedule schedule);
-    
+
     @Mapping(source = "ownerId", target = "owner.id")
     Schedule toEntity(ScheduleDto dto);
-    
+
     List<ScheduleDto> toDtoList(List<Schedule> schedules);
+
     List<Schedule> toEntityList(List<ScheduleDto> dtos);
-    
+
     @ObjectFactory
     default User createUser(ScheduleDto dto) {
         User user = new Student();

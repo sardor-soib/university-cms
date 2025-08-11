@@ -17,7 +17,7 @@ public record TeacherDto(
         return new Builder();
     }
 
-    public static class Builder extends BaseUserDtoBuilder<Builder>{
+    public static class Builder extends BaseUserDtoBuilder<Builder> {
 
         private Set<Long> courses;
         private Long scheduleId;

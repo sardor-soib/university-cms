@@ -23,11 +23,8 @@ public abstract class User {
     @Column(name = "email", nullable = false, unique = true)
     String email;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "password_hash", nullable = false)
     String password;
-
-    @Column(name = "role", nullable = false)
-    Role role;
 
     User() {
         // Default constructor for JPA
@@ -81,11 +78,5 @@ public abstract class User {
         this.password = password;
     }
 
-    public Role getRole() {
-        return role;
-    }
-
-    public void setRole(Role role) {
-        this.role = role;
-    }
+    public abstract Role getRole();
 }

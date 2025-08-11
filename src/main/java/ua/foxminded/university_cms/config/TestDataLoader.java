@@ -8,7 +8,10 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import ua.foxminded.university_cms.repository.*;
-import ua.foxminded.university_cms.repository.entity.*;
+import ua.foxminded.university_cms.repository.entity.Admin;
+import ua.foxminded.university_cms.repository.entity.Schedule;
+import ua.foxminded.university_cms.repository.entity.Student;
+import ua.foxminded.university_cms.repository.entity.Teacher;
 
 import java.util.List;
 
@@ -26,13 +29,13 @@ public class TestDataLoader implements ApplicationRunner {
     private final ScheduleRepository scheduleRepository;
     private final TimeSlotRepository timeSlotRepository;
 
-    public TestDataLoader(UserRepository<Student> studentRepository, 
-                         UserRepository<Teacher> teacherRepository,
-                         UserRepository<Admin> adminRepository,
-                         GroupRepository groupRepository, 
-                         CourseRepository courseRepository,
-                         ScheduleRepository scheduleRepository,
-                         TimeSlotRepository timeSlotRepository) {
+    public TestDataLoader(UserRepository<Student> studentRepository,
+                          UserRepository<Teacher> teacherRepository,
+                          UserRepository<Admin> adminRepository,
+                          GroupRepository groupRepository,
+                          CourseRepository courseRepository,
+                          ScheduleRepository scheduleRepository,
+                          TimeSlotRepository timeSlotRepository) {
         this.studentRepository = studentRepository;
         this.teacherRepository = teacherRepository;
         this.adminRepository = adminRepository;
@@ -57,7 +60,7 @@ public class TestDataLoader implements ApplicationRunner {
         List<Student> students = null;
         List<Teacher> teachers = null;
         List<Schedule> schedules = null;
-        
+
         if (studentRepository.count() == 0) {
             logger.info("Loading test students data...");
             students = TestDataProvider.getTestStudents();

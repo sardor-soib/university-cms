@@ -3,17 +3,17 @@
         <a class="navbar-brand" th:href="@{/}">University-CMS</a>
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item" th:if="${userRole == 'Administrator'}"><a class="nav-link" th:href="@{/students}">Students</a></li>
-                <li class="nav-item" th:if="${userRole == 'Administrator'}"><a class="nav-link" th:href="@{/teachers}">Teachers</a></li>
-                <li class="nav-item" th:if="${userRole == 'Administrator'}"><a class="nav-link" th:href="@{/admins}">Admins</a></li>
+                <li class="nav-item" th:if="${userRole == 'Administrator'}"><a class="nav-link" th:href="@{/users}">Users</a>
+                </li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/courses}">Courses</a></li>
-                <li class="nav-item" th:if="${userRole == 'Administrator'}"><a class="nav-link" th:href="@{/groups}">Groups</a></li>
+                <li class="nav-item" th:if="${userRole == 'Administrator'}"><a class="nav-link" th:href="@{/groups}">Groups</a>
+                </li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/schedules}">Schedules</a></li>
             </ul>
             <div class="navbar-nav ms-auto d-flex align-items-center">
                 <span class="navbar-text me-3">Welcome, <span th:text="${username ?: 'User'}">User</span></span>
                 <span class="navbar-text me-3" th:text="'Role: ' + ${userRole ?: 'None'}">Role: None</span>
-                <a th:href="@{/perform_logout}" class="btn btn-primary">Logout</a>
+                <a class="btn btn-primary" th:href="@{/perform_logout}">Logout</a>
             </div>
         </div>
     </div>

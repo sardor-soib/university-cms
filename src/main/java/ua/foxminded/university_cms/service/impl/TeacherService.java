@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.UserRepository;
 import ua.foxminded.university_cms.repository.entity.Teacher;
 import ua.foxminded.university_cms.service.mapper.CourseMapper;
-import ua.foxminded.university_cms.service.mapper.UserMapper;
+import ua.foxminded.university_cms.service.mapper.TeacherMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 import ua.foxminded.university_cms.web.dto.TeacherDto;
 
@@ -19,16 +19,13 @@ public class TeacherService extends AbstractUserService<Teacher, TeacherDto> {
     private final CourseMapper courseMapper;
 
     @Autowired
-    public TeacherService(UserRepository<Teacher> userRepository, UserMapper userMapper,
-                          CourseMapper courseMapper) {
-        super(userRepository, 
-              userMapper::toDto, 
-              userMapper::toEntity, 
-              userMapper::toTeacherDtoList, 
-              "Teacher");
+    public TeacherService(UserRepository<Teacher> userRepository, TeacherMapper teacherMapper, CourseMapper courseMapper) {
+        super(userRepository, teacherMapper, "Teacher");
         this.courseMapper = courseMapper;
     }
 
+    // Retrieves all courses assigned to a specific teacher
+    // Returns empty list if teacher is not found to avoid null pointer exceptions
     public List<CourseDto> getCourses(Long teacherId) {
         Optional<Teacher> teacher = userRepository.findById(teacherId);
         if (teacher.isPresent()) {

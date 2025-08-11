@@ -1,39 +1,16 @@
-SET search_path TO university_cms;
+-- Create schema
+CREATE SCHEMA IF NOT EXISTS university_cms;
 
--- Groups table (must be created first for FK references)
-CREATE TABLE IF NOT EXISTS groups (
-    group_id BIGSERIAL PRIMARY KEY,
-    group_name VARCHAR(5) NOT NULL UNIQUE
-);
+-- Use schema-qualified table names
+SET search_path TO university_cms;
 
 -- Schedules table
 CREATE TABLE IF NOT EXISTS schedules (
     schedule_id BIGSERIAL PRIMARY KEY,
     owner_id BIGINT,
-    month VARCHAR(20) NOT NULL,
+    month INT NOT NULL,
     day_of_month INT NOT NULL,
     day_of_week VARCHAR(10) NOT NULL
-);
-
--- Users table for SINGLE_TABLE inheritance
-CREATE TABLE IF NOT EXISTS users (
-    user_id BIGSERIAL PRIMARY KEY,
-    user_type VARCHAR(20) NOT NULL, -- Discriminator: 'ADMIN', 'TEACHER', 'STUDENT'
-    full_name VARCHAR(255) NOT NULL,
-    alias VARCHAR(20) NOT NULL UNIQUE,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    role VARCHAR(20) NOT NULL,
-    -- Student-specific fields
-    major VARCHAR(50),
-    year INT,
-    group_id BIGINT,
-    -- Teacher/Student-specific fields
-    schedule_id BIGINT,
-    CONSTRAINT fk_users_schedule
-        FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id),
-    CONSTRAINT fk_users_group
-        FOREIGN KEY (group_id) REFERENCES groups(group_id)
 );
 
 -- Courses table
@@ -41,6 +18,36 @@ CREATE TABLE IF NOT EXISTS courses (
     course_id BIGSERIAL PRIMARY KEY,
     course_name VARCHAR(100) NOT NULL UNIQUE,
     course_description TEXT
+);
+
+-- Groups table
+CREATE TABLE IF NOT EXISTS groups (
+    group_id BIGSERIAL PRIMARY KEY,
+    group_name VARCHAR(5) NOT NULL UNIQUE
+);
+
+-- Unified Users table for SINGLE_TABLE inheritance
+CREATE TABLE IF NOT EXISTS users (
+    user_id BIGSERIAL PRIMARY KEY,
+    user_type VARCHAR(20) NOT NULL, -- Discriminator: 'ADMIN', 'TEACHER', 'STUDENT'
+    full_name VARCHAR(255) NOT NULL,
+    alias VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+
+    -- Student-specific fields
+    major VARCHAR(50),
+    year INT,
+    group_id BIGINT,
+
+    -- Teacher/Student-specific fields
+    schedule_id BIGINT,
+
+    -- Foreign key constraints
+    CONSTRAINT fk_users_schedule
+        FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id) ON DELETE SET NULL,
+    CONSTRAINT fk_users_group
+        FOREIGN KEY (group_id) REFERENCES groups(group_id) ON DELETE SET NULL
 );
 
 -- Timeslots table

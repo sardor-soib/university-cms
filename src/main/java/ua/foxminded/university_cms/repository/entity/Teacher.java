@@ -25,12 +25,10 @@ public class Teacher extends User implements HasCourse {
 
     public Teacher() {
         super();
-        this.role = Role.TEACHER;
     }
 
     public Teacher(Long id, String fullName, String alias, String email, String password) {
         super(id, fullName, alias, email, password);
-        this.role = Role.TEACHER;
     }
 
     @Override
@@ -48,5 +46,10 @@ public class Teacher extends User implements HasCourse {
 
     public void setSchedule(Schedule schedule) {
         this.schedule = schedule;
+    }
+
+    @Override
+    public Role getRole() {
+        return Role.TEACHER;
     }
 }

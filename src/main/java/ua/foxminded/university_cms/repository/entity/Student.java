@@ -17,9 +17,13 @@ public class Student extends User implements HasCourse {
     @Column(name = "year", nullable = false)
     private int year;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id")
+    private Group group;
 
     @ManyToMany
     @JoinTable(
@@ -29,14 +33,9 @@ public class Student extends User implements HasCourse {
     )
     private Set<Course> courses = new HashSet<>();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id")
-    private Group group;
-
 
     public Student() {
         super();
-        role = Role.STUDENT;
     }
 
     public Student(Long id, String fullName, String alias, String email, String password,
@@ -44,7 +43,6 @@ public class Student extends User implements HasCourse {
         super(id, fullName, alias, email, password);
         this.major = major;
         this.year = year;
-        this.role = Role.STUDENT;
     }
 
     public String getMajor() {
@@ -86,5 +84,10 @@ public class Student extends User implements HasCourse {
 
     public void setGroup(Group group) {
         this.group = group;
+    }
+
+    @Override
+    public Role getRole() {
+        return Role.STUDENT;
     }
 }

@@ -14,12 +14,12 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception{
+    SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login.html", "/welcome.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
-                        .requestMatchers("/students/**", "/teachers/**", "/admins/**", "/groups/**").hasRole("ADMIN")
+                        .requestMatchers("/", "/login", "/welcome", "/css/**", "/js/**", "/favicon.ico", "/webjars/**").permitAll()
+                        .requestMatchers("/users/**", "/admins/**", "/groups/**").hasRole("ADMIN")
                         .requestMatchers("/courses/**", "/schedules/**").hasAnyRole("ADMIN", "TEACHER", "STUDENT")
                         .requestMatchers("/api/v1/students/**").hasRole("STUDENT")
                         .requestMatchers("/api/v1/teachers/**").hasRole("TEACHER")
@@ -27,10 +27,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/login.html")
+                        .loginPage("/login")
                         .loginProcessingUrl("/perform_login")
-                        .defaultSuccessUrl("/homepage.html", true)
-                        .failureUrl("/login.html?error=true")
+                        .defaultSuccessUrl("/homepage", true)
+                        .failureUrl("/login?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout

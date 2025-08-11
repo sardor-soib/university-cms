@@ -41,26 +41,17 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         logger.info("Attempting to authenticate user: {}", username);
-        
+
         // Master admin profile
         if ("admin".equals(username)) {
             logger.info("Using master admin profile");
             return User.builder()
                     .username("admin")
-                    .password("admin")
+                    .password(passwordEncoder.encode("admin"))
                     .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")))
                     .build();
         }
-        
-        // For testing: try with encoded password
-        if (username.equals("admin")) {
-            return User.builder()
-                    .username("admin")
-                    .password(passwordEncoder.encode("password"))
-                    .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")))
-                    .build();
-        }
-        
+
         // Check if user is an admin in database
         Optional<Admin> admin = adminRepository.findByAlias(username);
         if (admin.isPresent()) {
@@ -71,7 +62,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                     .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")))
                     .build();
         }
-        
+
         // Check if user is a teacher
         Optional<Teacher> teacher = teacherRepository.findByAlias(username);
         if (teacher.isPresent()) {
@@ -82,7 +73,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                     .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_TEACHER")))
                     .build();
         }
-        
+
         // Check if user is a student
         Optional<Student> student = studentRepository.findByAlias(username);
         if (student.isPresent()) {
@@ -93,7 +84,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                     .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_STUDENT")))
                     .build();
         }
-        
+
         logger.info("User not found for username: {}", username);
         throw new UsernameNotFoundException("User not found: " + username);
     }

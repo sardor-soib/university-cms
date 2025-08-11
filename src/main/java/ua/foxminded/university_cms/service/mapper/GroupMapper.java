@@ -9,12 +9,13 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface GroupMapper {
-    
+
     GroupDto toDto(Group group);
-    
+
     @Mapping(target = "students", ignore = true)
     Group toEntity(GroupDto dto);
-    
+
     List<GroupDto> toDtoList(List<Group> groups);
+
     List<Group> toEntityList(List<GroupDto> dtos);
 }
