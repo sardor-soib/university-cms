@@ -8,11 +8,11 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import ua.foxminded.university_cms.repository.*;
-import ua.foxminded.university_cms.repository.entity.Admin;
 import ua.foxminded.university_cms.repository.entity.Schedule;
-import ua.foxminded.university_cms.repository.entity.Student;
-import ua.foxminded.university_cms.repository.entity.Teacher;
+import ua.foxminded.university_cms.repository.entity.User;
 
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -21,24 +21,18 @@ import java.util.List;
 public class TestDataLoader implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(TestDataLoader.class);
-    private final UserRepository<Student> studentRepository;
-    private final UserRepository<Teacher> teacherRepository;
-    private final UserRepository<Admin> adminRepository;
+    private final UserRepository userRepository;
     private final GroupRepository groupRepository;
     private final CourseRepository courseRepository;
     private final ScheduleRepository scheduleRepository;
     private final TimeSlotRepository timeSlotRepository;
 
-    public TestDataLoader(UserRepository<Student> studentRepository,
-                          UserRepository<Teacher> teacherRepository,
-                          UserRepository<Admin> adminRepository,
+    public TestDataLoader(UserRepository userRepository,
                           GroupRepository groupRepository,
                           CourseRepository courseRepository,
                           ScheduleRepository scheduleRepository,
                           TimeSlotRepository timeSlotRepository) {
-        this.studentRepository = studentRepository;
-        this.teacherRepository = teacherRepository;
-        this.adminRepository = adminRepository;
+        this.userRepository = userRepository;
         this.groupRepository = groupRepository;
         this.courseRepository = courseRepository;
         this.scheduleRepository = scheduleRepository;
@@ -57,40 +51,37 @@ public class TestDataLoader implements ApplicationRunner {
     }
 
     private void loadTestData() {
-        List<Student> students = null;
-        List<Teacher> teachers = null;
-        List<Schedule> schedules = null;
+        List<User> users = new ArrayList<>();
 
-        if (studentRepository.count() == 0) {
-            logger.info("Loading test students data...");
-            students = TestDataProvider.getTestStudents();
-            studentRepository.saveAll(students);
+        List<Schedule> schedules = new ArrayList<>();
+        if (scheduleRepository.count() == 0) {
+            logger.info("Loading test schedules data...");
+            schedules = TestDataProvider.getTestSchedules(users);
+            scheduleRepository.saveAll(schedules);
         }
-        if (teacherRepository.count() == 0) {
-            logger.info("Loading test teachers data...");
-            teachers = TestDataProvider.getTestTeachers();
-            teacherRepository.saveAll(teachers);
+
+        if (timeSlotRepository.count() == 0) {
+            logger.info("Loading test timeslots data...");
+            timeSlotRepository.saveAll(TestDataProvider.getTestTimeSlots(schedules));
         }
-        if (adminRepository.count() == 0) {
-            logger.info("Loading test admins data...");
-            adminRepository.saveAll(TestDataProvider.getTestAdmins());
+
+        if (userRepository.count() == 0) {
+            logger.info("Loading test users data...");
+            //master admin
+            userRepository.save(User.builder().role(Role.ADMIN).fullName("ADMINISTRATOR").alias("admin").password("admin").email("").build());
+
+            users = TestDataProvider.getTestUsers();
+            userRepository.saveAll(users);
         }
+
         if (groupRepository.count() == 0) {
             logger.info("Loading test groups data...");
             groupRepository.saveAll(TestDataProvider.getTestGroups());
         }
+
         if (courseRepository.count() == 0) {
             logger.info("Loading test courses data...");
             courseRepository.saveAll(TestDataProvider.getTestCourses());
-        }
-        if (scheduleRepository.count() == 0 && students != null && teachers != null) {
-            logger.info("Loading test schedules data...");
-            schedules = TestDataProvider.getTestSchedules(students, teachers);
-            scheduleRepository.saveAll(schedules);
-        }
-        if (timeSlotRepository.count() == 0 && schedules != null) {
-            logger.info("Loading test timeslots data...");
-            timeSlotRepository.saveAll(TestDataProvider.getTestTimeSlots(schedules));
         }
     }
 }

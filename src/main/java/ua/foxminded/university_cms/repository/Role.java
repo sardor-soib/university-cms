@@ -1,10 +1,13 @@
 package ua.foxminded.university_cms.repository;
 
+import java.util.Random;
+
 public enum Role {
     ADMIN("ADMIN"),
     STUDENT("STUDENT"),
     TEACHER("TEACHER");
 
+    static final Random random = new Random();
     private final String roleName;
 
     Role(String roleName) {
@@ -13,5 +16,10 @@ public enum Role {
 
     public String getName() {
         return roleName;
+    }
+
+    public static Role getRandomRole() {
+        String[] roles = {"ADMIN", "STUDENT", "TEACHER"};
+        return Role.valueOf(roles[random.nextInt(3)]);
     }
 }

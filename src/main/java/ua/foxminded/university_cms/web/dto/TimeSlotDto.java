@@ -4,7 +4,6 @@ import java.time.LocalTime;
 
 public record TimeSlotDto(
         Long id,
-        String dayOfWeek,
         LocalTime startTime,
         LocalTime endTime,
         String activity,
@@ -19,7 +18,6 @@ public record TimeSlotDto(
 
     public static class Builder {
         private Long id;
-        private String dayOfWeek;
         private LocalTime startTime;
         private LocalTime endTime;
         private String activity;
@@ -28,11 +26,6 @@ public record TimeSlotDto(
 
         public TimeSlotDto.Builder id(Long id) {
             this.id = id;
-            return this;
-        }
-
-        public TimeSlotDto.Builder dayOfWeek(String dayOfWeek) {
-            this.dayOfWeek = dayOfWeek;
             return this;
         }
 
@@ -62,7 +55,7 @@ public record TimeSlotDto(
         }
 
         public TimeSlotDto build() {
-            return new TimeSlotDto(id, dayOfWeek, startTime, endTime, activity, room, scheduleId);
+            return new TimeSlotDto(id, startTime, endTime, activity, room, scheduleId);
         }
     }
 }

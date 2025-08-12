@@ -1,19 +1,24 @@
 package ua.foxminded.university_cms.service;
 
+import ua.foxminded.university_cms.web.dto.UserDto;
+
 import java.util.List;
 
-public interface UserManager<D> {
-    D create(D dto);
+public interface UserManager {
+    
+    UserDto create(UserDto dto);
 
-    D findById(Long id);
+    UserDto findById(Long id);
 
-    D findByAlias(String alias);
+    UserDto findByAlias(String alias);
 
-    D findByEmail(String email);
+    UserDto findByEmail(String email);
 
-    List<D> findAll();
+    List<UserDto> findAll();
 
-    D update(Long id, D dto);
+    UserDto update(Long id, UserDto dto);
 
     void remove(Long id);
+
+    void changeRole(Long id, String role);
 }

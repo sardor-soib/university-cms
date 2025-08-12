@@ -5,12 +5,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.foxminded.university_cms.repository.Role;
-import ua.foxminded.university_cms.service.UserManager;
-import ua.foxminded.university_cms.web.dto.AdminDto;
-import ua.foxminded.university_cms.web.dto.StudentDto;
-import ua.foxminded.university_cms.web.dto.TeacherDto;
+import ua.foxminded.university_cms.service.impl.UserService;
+import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.List;
 
@@ -19,33 +20,41 @@ import java.util.List;
 @PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
-    private final UserManager<StudentDto> studentService;
-    private final UserManager<TeacherDto> teacherService;
-    private final UserManager<AdminDto> adminService;
+    private final UserService userService;
 
     @Autowired
-    public UserController(UserManager<StudentDto> studentService, UserManager<TeacherDto> teacherService, UserManager<AdminDto> adminService) {
-        this.studentService = studentService;
-        this.teacherService = teacherService;
-        this.adminService = adminService;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     /**
-     * Display all users from all entities (Admin, Student, Teacher)
+     * Display all users from unified users table, split by role for existing template
      */
     @GetMapping
     public String listAllUsers(Model model) {
 
-        List<AdminDto> admins = adminService.findAll();
-        List<StudentDto> students = studentService.findAll();
-        List<TeacherDto> teachers = teacherService.findAll();
+        List<UserDto> users = userService.findAll();
 
-
-        model.addAttribute("students", students);
-        model.addAttribute("teachers", teachers);
-        model.addAttribute("admins", admins);
+        model.addAttribute("users", users);
         model.addAttribute("availableRoles", Role.values());
 
         return "user/users";
+    }
+
+    @PostMapping("/changeRole")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String changeUserRole(@RequestParam("userId") Long id,
+                                 @RequestParam String newRole,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            userService.changeRole(id, newRole);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "User role changed successfully!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Failed to change user role: " + e.getMessage());
+        }
+
+        return "redirect:/users";
     }
 }

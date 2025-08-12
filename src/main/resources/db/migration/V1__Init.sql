@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS groups (
 -- Unified Users table for SINGLE_TABLE inheritance
 CREATE TABLE IF NOT EXISTS users (
     user_id BIGSERIAL PRIMARY KEY,
-    user_type VARCHAR(20) NOT NULL, -- Discriminator: 'ADMIN', 'TEACHER', 'STUDENT'
+    role VARCHAR(20), -- Discriminator: 'ADMIN', 'TEACHER', 'STUDENT'
     full_name VARCHAR(255) NOT NULL,
     alias VARCHAR(20) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,

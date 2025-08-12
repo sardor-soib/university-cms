@@ -12,7 +12,7 @@ public interface GroupMapper {
 
     GroupDto toDto(Group group);
 
-    @Mapping(target = "students", ignore = true)
+    @Mapping(target = "users", ignore = true)
     Group toEntity(GroupDto dto);
 
     List<GroupDto> toDtoList(List<Group> groups);

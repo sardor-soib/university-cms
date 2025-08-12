@@ -62,7 +62,7 @@ public class GroupService implements GroupManager {
     @Override
     public List<GroupDto> findByStudentCount(Integer count) {
         logger.info("Finding groups by student count {}", count);
-        Optional<List<Group>> groups = groupRepository.findByStudentCount(count);
+        Optional<List<Group>> groups = groupRepository.findByUserCount(count);
         return groups.map(groupMapper::toDtoList)
                 .orElseGet(List::of);
     }
@@ -95,12 +95,12 @@ public class GroupService implements GroupManager {
     // Associates a student with a specific group for academic organization
     void addStudentToGroup(Long groupId, Long studentId) {
         logger.info("Adding student with ID {} to group with ID {}", studentId, groupId);
-        groupRepository.addStudentToGroup(groupId, studentId);
+        groupRepository.addUserToGroup(groupId, studentId);
     }
 
     // Removes the association between a student and a group
     void removeStudentFromGroup(Long groupId, Long studentId) {
         logger.info("Removing student with ID {} from group with ID {}", studentId, groupId);
-        groupRepository.removeStudentFromGroup(groupId, studentId);
+        groupRepository.removeUsersFromGroup(groupId, studentId);
     }
 }

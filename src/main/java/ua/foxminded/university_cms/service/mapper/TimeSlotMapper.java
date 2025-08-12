@@ -10,7 +10,7 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface TimeSlotMapper {
 
-    @Mapping(source = "schedule.id", target = "scheduleId")
+    @Mapping(target = "scheduleId", source = "schedule.id")
     TimeSlotDto toDto(TimeSlot timeSlot);
 
     @Mapping(target = "schedule", ignore = true)

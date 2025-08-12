@@ -8,25 +8,19 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import ua.foxminded.university_cms.service.impl.AdminService;
-import ua.foxminded.university_cms.service.impl.StudentService;
-import ua.foxminded.university_cms.service.impl.TeacherService;
-
+import ua.foxminded.university_cms.service.impl.UserService;
+import ua.foxminded.university_cms.web.dto.UserDto;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalControllerAdvice.class);
 
-    private final AdminService adminService;
-    private final StudentService studentService;
-    private final TeacherService teacherService;
+    private final UserService userService;
 
     @Autowired
-    public GlobalControllerAdvice(AdminService adminService, StudentService studentService, TeacherService teacherService) {
-        this.adminService = adminService;
-        this.studentService = studentService;
-        this.teacherService = teacherService;
+    public GlobalControllerAdvice(UserService userService) {
+        this.userService = userService;
     }
 
     @ModelAttribute
@@ -51,9 +45,9 @@ public class GlobalControllerAdvice {
             model.addAttribute("userRole", userRole);
             model.addAttribute("isAuthenticated", true);
 
-            // Load user details based on role
+            // Load unified user details
             try {
-                Object userDto = loadUserByRole(username, userRole);
+                UserDto userDto = userService.findByAlias(username);
                 if (userDto != null) {
                     model.addAttribute("user", userDto);
                 }
@@ -88,22 +82,5 @@ public class GlobalControllerAdvice {
             case "teacher" -> "Teacher";
             default -> role;
         };
-    }
-
-    /**
-     * Load user details based on role
-     */
-    private Object loadUserByRole(String username, String role) {
-        try {
-            return switch (role.toLowerCase()) {
-                case "administrator" -> adminService.findByAlias(username);
-                case "student" -> studentService.findByAlias(username);
-                case "teacher" -> teacherService.findByAlias(username);
-                default -> null;
-            };
-        } catch (Exception e) {
-            logger.debug("User {} not found in {} service: {}", username, role, e.getMessage());
-            return null;
-        }
     }
 }
