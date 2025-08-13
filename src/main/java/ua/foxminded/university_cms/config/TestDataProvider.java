@@ -9,7 +9,10 @@ import ua.foxminded.university_cms.repository.entity.*;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.Month;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
@@ -57,22 +60,22 @@ public class TestDataProvider {
     static List<User> getTestUsers() {
         logger.info("Generating test users data");
         return new ArrayList<>(LongStream.range(1, 200).mapToObj(i -> {
-                    String fullName = firstNames[random.nextInt(20)] + " " + lastNames[random.nextInt(20)];
-                    Role role = Role.getRandomRole();
-                    return new User(
-                            null,
-                            fullName,
-                            generateAlias(fullName, i),
-                            generateEmail(fullName, i),
-                            "Password" + i,
-                            role,
-                            "Major",
-                            0,
-                            null,
-                            null,
-                            null
-                    );
-                }).toList());
+            String fullName = firstNames[random.nextInt(20)] + " " + lastNames[random.nextInt(20)];
+            Role role = Role.getRandomRole();
+            return new User(
+                    null,
+                    fullName,
+                    generateAlias(fullName, i),
+                    generateEmail(fullName, i),
+                    "Password" + i,
+                    role,
+                    "Major",
+                    0,
+                    null,
+                    null,
+                    null
+            );
+        }).toList());
     }
 
 

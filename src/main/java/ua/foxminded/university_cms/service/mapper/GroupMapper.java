@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.mapper;
 
+import jakarta.validation.constraints.NotNull;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import ua.foxminded.university_cms.repository.entity.Group;
@@ -10,12 +11,12 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface GroupMapper {
 
-    GroupDto toDto(Group group);
+    GroupDto toDto(@NotNull Group group);
 
     @Mapping(target = "users", ignore = true)
-    Group toEntity(GroupDto dto);
+    Group toEntity(@NotNull GroupDto dto);
 
-    List<GroupDto> toDtoList(List<Group> groups);
+    List<GroupDto> toDtoList(@NotNull List<Group> groups);
 
-    List<Group> toEntityList(List<GroupDto> dtos);
+    List<Group> toEntityList(@NotNull List<GroupDto> dtos);
 }

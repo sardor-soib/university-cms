@@ -1,22 +1,23 @@
 package ua.foxminded.university_cms.service;
 
+import jakarta.validation.constraints.NotNull;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.util.List;
 
 public interface ScheduleManager {
 
-    boolean isExists(Long id);
+    boolean isExists(@NotNull Long id);
 
-    ScheduleDto create(ScheduleDto scheduleDto);
+    ScheduleDto create(@NotNull ScheduleDto scheduleDto);
 
-    ScheduleDto findDailySchedule(Long ownerId, Integer dayOfMonth);
+    ScheduleDto findDailySchedule(@NotNull Long ownerId, Integer dayOfMonth);
 
-    List<ScheduleDto> findMonthlySchedule(Long ownerId, Integer month);
+    List<ScheduleDto> findMonthlySchedule(@NotNull Long ownerId, Integer month);
 
     List<ScheduleDto> findAll();
 
-    ScheduleDto update(Long id, ScheduleDto scheduleDto);
+    ScheduleDto update(@NotNull Long id, @NotNull ScheduleDto scheduleDto);
 
-    void remove(Long id);
+    void remove(@NotNull Long id);
 }

@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.mapper;
 
+import jakarta.validation.constraints.NotNull;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -28,11 +29,10 @@ public interface UserMapper {
     @Mapping(target = "courses", source = "courses", qualifiedByName = "idsToCourses")
     User toEntity(UserDto userDto);
 
-    List<UserDto> toDtoList(List<User> users);
+    List<UserDto> toDtoList(@NotNull List<User> users);
 
-    List<User> toEntityList(List<UserDto> userDtos);
+    List<User> toEntityList(@NotNull List<UserDto> userDtos);
 
-    // Add all the missing @Named methods:
     @Named("coursesToIds")
     default Set<Long> coursesToIds(Set<Course> courses) {
         if (courses == null) {

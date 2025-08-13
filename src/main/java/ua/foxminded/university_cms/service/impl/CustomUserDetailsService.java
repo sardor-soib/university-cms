@@ -34,6 +34,11 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         UserDto user = userService.findByAlias(username);
 
+        if (user == null || user.id() == null || user.alias() == null) {
+            logger.info("User not found with username: {}", username);
+            throw new UsernameNotFoundException("User not found with username: %s".formatted(username));
+        }
+
         // Master admin profile
         if ("admin".equals(username)) {
             logger.info("Using master admin profile");
@@ -42,17 +47,14 @@ public class CustomUserDetailsService implements UserDetailsService {
                     .password(passwordEncoder.encode("admin"))
                     .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")))
                     .build();
-        }else if(user.id() == null){
-            logger.info("Found {} user: {}", user.role(), user.alias());
-            return User.builder()
-                    .username(user.alias())
-                    .password(user.password())
-                    .authorities(Collections.singletonList(new SimpleGrantedAuthority(user.alias())))
-                    .build();
-
-        }else {
-            logger.info("User not found for username: {}", username);
-            throw new UsernameNotFoundException("User not found: " + username);
         }
+
+        logger.info("Found {} user: {}", user.role(), user.alias());
+        return User.builder()
+                .username(user.alias())
+                .password(user.password())
+                .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.role())))
+                .build();
+
     }
 }

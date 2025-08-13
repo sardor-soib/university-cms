@@ -5,7 +5,8 @@ import java.util.Random;
 public enum Role {
     ADMIN("ADMIN"),
     STUDENT("STUDENT"),
-    TEACHER("TEACHER");
+    TEACHER("TEACHER"),
+    USER("USER");
 
     static final Random random = new Random();
     private final String roleName;
@@ -14,12 +15,12 @@ public enum Role {
         this.roleName = roleName;
     }
 
-    public String getName() {
-        return roleName;
-    }
-
     public static Role getRandomRole() {
         String[] roles = {"ADMIN", "STUDENT", "TEACHER"};
         return Role.valueOf(roles[random.nextInt(3)]);
+    }
+
+    public String getName() {
+        return roleName;
     }
 }

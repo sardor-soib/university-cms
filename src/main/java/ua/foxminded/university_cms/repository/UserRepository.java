@@ -13,33 +13,31 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    boolean existsByAliasAndEmail(String alias, String email);
-
     Optional<User> findByAlias(String alias);
 
     Optional<User> findByEmail(String email);
 
     Role getRoleByAlias(String alias);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE User u SET u.role = :role WHERE u.id = :id")
     void changeRole(@Param("id") Long id, @Param("role") Role role);
 
-    default boolean isEnrollable(Role role){
+    default boolean isEnrollable(Role role) {
         return role.equals(Role.STUDENT) || role.equals(Role.TEACHER);
     }
 
-    default boolean isEnrolled(Long id, Course course){
+    default boolean isEnrolled(Long id, Course course) {
 
         Optional<User> user = findById(id);
         return user.map(value -> value.getCourses().contains(course)).orElse(false);
     }
 
-    default void enrollToCourse(Long id, Course course){
+    default void enrollToCourse(Long id, Course course) {
         findById(id).ifPresent(value -> value.addCourse(course));
     }
 
-    default void unenrollFromCourse(Long id, Course course){
+    default void unenrollFromCourse(Long id, Course course) {
         Optional<User> user = findById(id);
 
         user.ifPresent(value -> value.getCourses().remove(course));

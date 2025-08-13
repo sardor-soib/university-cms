@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.impl;
 
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +35,13 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public boolean isExists(Long id) {
+    public boolean isExists(@NotNull Long id) {
         logger.info("Checking if schedule exists for owner {}", id);
         return scheduleRepository.existsById(id);
     }
 
     @Override
-    public ScheduleDto create(ScheduleDto scheduleDto) {
+    public ScheduleDto create(@NotNull ScheduleDto scheduleDto) {
         logger.info("Creating schedule for owner {}", scheduleDto.ownerId());
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
         scheduleRepository.save(schedule);
@@ -48,14 +49,14 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public ScheduleDto findDailySchedule(Long ownerId, Integer dayOfMonth) {
+    public ScheduleDto findDailySchedule(@NotNull Long ownerId, @NotNull Integer dayOfMonth) {
         logger.info("Getting schedule for owner {}", ownerId);
         Optional<Schedule> schedule = scheduleRepository.findByOwnerIdAndDayOfMonth(ownerId, dayOfMonth);
         return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
     }
 
     @Override
-    public List<ScheduleDto> findMonthlySchedule(Long ownerId, Integer month) {
+    public List<ScheduleDto> findMonthlySchedule(@NotNull Long ownerId, @NotNull Integer month) {
         logger.info("Getting monthly schedule for owner {}", ownerId);
         Optional<List<Schedule>> schedules = scheduleRepository.findByOwnerIdAndMonth(ownerId, Month.of(month));
         return schedules.map(scheduleMapper::toDtoList).orElseGet(List::of);
@@ -68,7 +69,7 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public ScheduleDto update(Long id, ScheduleDto scheduleDto) {
+    public ScheduleDto update(@NotNull Long id, @NotNull ScheduleDto scheduleDto) {
         logger.info("Updating schedule for owner {}", scheduleDto.ownerId());
         if (!isExists(id)) {
             throw new ResourceNotFoundException("Schedule not found for owner " + id);
@@ -79,7 +80,7 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public void remove(Long id) {
+    public void remove(@NotNull Long id) {
         logger.info("Removing schedule for owner {}", id);
         scheduleRepository.deleteById(id);
     }

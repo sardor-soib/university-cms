@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.mapper;
 
+import jakarta.validation.constraints.NotNull;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import ua.foxminded.university_cms.repository.entity.Schedule;
@@ -11,12 +12,12 @@ import java.util.List;
 public interface ScheduleMapper {
 
     @Mapping(source = "owner.id", target = "ownerId")
-    ScheduleDto toDto(Schedule schedule);
+    ScheduleDto toDto(@NotNull Schedule schedule);
 
     @Mapping(source = "ownerId", target = "owner.id")
-    Schedule toEntity(ScheduleDto dto);
+    Schedule toEntity(@NotNull ScheduleDto dto);
 
-    List<ScheduleDto> toDtoList(List<Schedule> schedules);
+    List<ScheduleDto> toDtoList(@NotNull List<Schedule> schedules);
 
-    List<Schedule> toEntityList(List<ScheduleDto> dtos);
+    List<Schedule> toEntityList(@NotNull List<ScheduleDto> dtos);
 }

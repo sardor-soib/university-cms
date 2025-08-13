@@ -1,24 +1,25 @@
 package ua.foxminded.university_cms.service;
 
+import jakarta.validation.constraints.NotNull;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.List;
 
 public interface UserManager {
-    
-    UserDto create(UserDto dto);
 
-    UserDto findById(Long id);
+    UserDto create(@NotNull UserDto dto);
 
-    UserDto findByAlias(String alias);
+    UserDto findById(@NotNull Long id);
 
-    UserDto findByEmail(String email);
+    UserDto findByAlias(@NotNull String alias);
+
+    UserDto findByEmail(@NotNull String email);
 
     List<UserDto> findAll();
 
-    UserDto update(Long id, UserDto dto);
+    UserDto update(@NotNull Long id, @NotNull UserDto dto);
 
-    void remove(Long id);
+    void remove(@NotNull Long id);
 
-    void changeRole(Long id, String role);
+    void changeRole(@NotNull Long id, @NotNull String role);
 }

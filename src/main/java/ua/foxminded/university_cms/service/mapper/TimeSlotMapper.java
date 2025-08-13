@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.mapper;
 
+import jakarta.validation.constraints.NotNull;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import ua.foxminded.university_cms.repository.entity.TimeSlot;
@@ -11,12 +12,12 @@ import java.util.List;
 public interface TimeSlotMapper {
 
     @Mapping(target = "scheduleId", source = "schedule.id")
-    TimeSlotDto toDto(TimeSlot timeSlot);
+    TimeSlotDto toDto(@NotNull TimeSlot timeSlot);
 
     @Mapping(target = "schedule", ignore = true)
-    TimeSlot toEntity(TimeSlotDto dto);
+    TimeSlot toEntity(@NotNull TimeSlotDto dto);
 
-    List<TimeSlotDto> toDtoList(List<TimeSlot> timeSlots);
+    List<TimeSlotDto> toDtoList(@NotNull List<TimeSlot> timeSlots);
 
-    List<TimeSlot> toEntityList(List<TimeSlotDto> dtos);
+    List<TimeSlot> toEntityList(@NotNull List<TimeSlotDto> dtos);
 }

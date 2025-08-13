@@ -11,7 +11,6 @@ import ua.foxminded.university_cms.repository.*;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.repository.entity.User;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
