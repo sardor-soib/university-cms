@@ -1,28 +1,21 @@
 package ua.foxminded.university_cms.service.mapper;
 
-import org.springframework.stereotype.Component;
+import jakarta.validation.constraints.NotNull;
+import org.mapstruct.Mapper;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
-@Component
-public class CourseMapper implements EntityDtoMapper<Course, CourseDto> {
+import java.util.List;
 
-    @Override
-    public CourseDto toDto(Course course) {
-        return CourseDto.builder()
-                .id(course.getId())
-                .name(course.getName())
-                .description(course.getDescription())
-                .build();
-    }
+@Mapper(componentModel = "spring")
+public interface CourseMapper {
 
-    @Override
-    public Course toEntity(CourseDto dto) {
-        Course course = new Course();
-        course.setId(dto.id());
-        course.setName(dto.name());
-        course.setDescription(dto.description());
-        return course;
-    }
+    CourseDto toDto(@NotNull Course course);
+
+    Course toEntity(@NotNull CourseDto courseDto);
+
+    List<CourseDto> toDtoList(@NotNull List<Course> courses);
+
+    List<Course> toEntityList(@NotNull List<CourseDto> dtos);
 }
 

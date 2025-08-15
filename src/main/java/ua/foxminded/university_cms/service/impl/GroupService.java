@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.impl;
 
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +31,13 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public boolean isExist(Long id) {
+    public boolean isExist(@NotNull Long id) {
         logger.info("Checking if group with ID {} exists", id);
         return groupRepository.existsById(id);
     }
 
     @Override
-    public GroupDto create(GroupDto groupDto) {
+    public GroupDto create(@NotNull GroupDto groupDto) {
         logger.info("Creating group {}", groupDto);
         if (groupDto.id() != null && groupRepository.existsById(groupDto.id())) {
             throw new ResourceAlreadyExistsException("Group with id already exists: " + groupDto.id());
@@ -45,14 +46,14 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public GroupDto findById(Long id) {
+    public GroupDto findById(@NotNull Long id) {
         logger.info("Getting group by Id {}", id);
         Optional<Group> group = groupRepository.findById(id);
         return group.map(groupMapper::toDto).orElse(GroupDto.builder().build());
     }
 
     @Override
-    public List<GroupDto> findByName(String name) {
+    public List<GroupDto> findByName(@NotNull String name) {
         logger.info("Finding groups by name {}", name);
         Optional<List<Group>> groups = groupRepository.findByName(name);
         return groups.map(groupMapper::toDtoList)
@@ -60,9 +61,9 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public List<GroupDto> findByStudentCount(Integer count) {
+    public List<GroupDto> findByStudentCount(@NotNull Integer count) {
         logger.info("Finding groups by student count {}", count);
-        Optional<List<Group>> groups = groupRepository.findByStudentCount(count);
+        Optional<List<Group>> groups = groupRepository.findByUserCount(count);
         return groups.map(groupMapper::toDtoList)
                 .orElseGet(List::of);
     }
@@ -74,7 +75,7 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public GroupDto update(Long id, GroupDto groupDto) {
+    public GroupDto update(@NotNull Long id, @NotNull GroupDto groupDto) {
         if (!isExist(id)) {
             throw new ResourceNotFoundException(String.format("Group not found with id: %d", id));
         }
@@ -84,7 +85,7 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public void remove(Long id) {
+    public void remove(@NotNull Long id) {
         logger.info("Removing group with ID {}", id);
         if (!isExist(id)) {
             throw new ResourceNotFoundException(String.format("Group with id: %d not found", id));
@@ -92,13 +93,15 @@ public class GroupService implements GroupManager {
         groupRepository.deleteById(id);
     }
 
-    void addStudentToGroup(Long groupId, Long studentId) {
+    // Associates a student with a specific group for academic organization
+    void addStudentToGroup(@NotNull Long groupId, @NotNull Long studentId) {
         logger.info("Adding student with ID {} to group with ID {}", studentId, groupId);
-        groupRepository.addStudentToGroup(groupId, studentId);
+        groupRepository.addUserToGroup(groupId, studentId);
     }
 
-    void removeStudentFromGroup(Long groupId, Long studentId) {
+    // Removes the association between a student and a group
+    void removeStudentFromGroup(@NotNull Long groupId, @NotNull Long studentId) {
         logger.info("Removing student with ID {} from group with ID {}", studentId, groupId);
-        groupRepository.removeStudentFromGroup(groupId, studentId);
+        groupRepository.removeUsersFromGroup(groupId, studentId);
     }
 }

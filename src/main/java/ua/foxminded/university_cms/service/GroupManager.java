@@ -1,24 +1,25 @@
 package ua.foxminded.university_cms.service;
 
+import jakarta.validation.constraints.NotNull;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
 import java.util.List;
 
 public interface GroupManager {
 
-    boolean isExist(Long id);
+    boolean isExist(@NotNull Long id);
 
-    GroupDto create(GroupDto groupDto);
+    GroupDto create(@NotNull GroupDto groupDto);
 
-    GroupDto findById(Long id);
+    GroupDto findById(@NotNull Long id);
 
-    List<GroupDto> findByName(String name);
+    List<GroupDto> findByName(@NotNull String name);
 
-    List<GroupDto> findByStudentCount(Integer count);
+    List<GroupDto> findByStudentCount(@NotNull Integer count);
 
     List<GroupDto> findAll();
 
-    GroupDto update(Long id, GroupDto groupDto);
+    GroupDto update(@NotNull Long id, @NotNull GroupDto groupDto);
 
-    void remove(Long id);
+    void remove(@NotNull Long id);
 }

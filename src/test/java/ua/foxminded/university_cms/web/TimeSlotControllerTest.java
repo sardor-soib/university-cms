@@ -10,7 +10,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
-import java.time.LocalTime;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
@@ -36,8 +35,8 @@ class TimeSlotControllerTest {
         List<TimeSlotDto> timeSlots = List.of(
                 TimeSlotDto.builder()
                         .id(1L)
-                        .startTime(LocalTime.of(9, 0))
-                        .endTime(LocalTime.of(11, 0))
+                        .startTime("09:30")
+                        .endTime("11:30")
                         .activity("LECTURE")
                         .room("Room 101")
                         .scheduleId(1L)

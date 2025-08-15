@@ -1,12 +1,10 @@
 package ua.foxminded.university_cms.web.dto;
 
-import java.time.LocalTime;
 
 public record TimeSlotDto(
         Long id,
-        String dayOfWeek,
-        LocalTime startTime,
-        LocalTime endTime,
+        String startTime,
+        String endTime,
         String activity,
         String room,
         Long scheduleId
@@ -19,9 +17,8 @@ public record TimeSlotDto(
 
     public static class Builder {
         private Long id;
-        private String dayOfWeek;
-        private LocalTime startTime;
-        private LocalTime endTime;
+        private String startTime;
+        private String endTime;
         private String activity;
         private String room;
         private Long scheduleId;
@@ -31,17 +28,12 @@ public record TimeSlotDto(
             return this;
         }
 
-        public TimeSlotDto.Builder dayOfWeek(String dayOfWeek) {
-            this.dayOfWeek = dayOfWeek;
-            return this;
-        }
-
-        public TimeSlotDto.Builder startTime(LocalTime startTime) {
+        public TimeSlotDto.Builder startTime(String startTime) {
             this.startTime = startTime;
             return this;
         }
 
-        public TimeSlotDto.Builder endTime(LocalTime endTime) {
+        public TimeSlotDto.Builder endTime(String endTime) {
             this.endTime = endTime;
             return this;
         }
@@ -62,7 +54,7 @@ public record TimeSlotDto(
         }
 
         public TimeSlotDto build() {
-            return new TimeSlotDto(id, dayOfWeek, startTime, endTime, activity, room, scheduleId);
+            return new TimeSlotDto(id, startTime, endTime, activity, room, scheduleId);
         }
     }
 }

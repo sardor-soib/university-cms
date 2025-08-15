@@ -1,93 +1,95 @@
 package ua.foxminded.university_cms.web.dto;
 
-public class UserDto {
+import java.util.Set;
 
-    Long id;
-    String fullName;
-    String alias;
-    String email;
-    String password;
-    String role;
+public record UserDto(
+        Long id,
+        String fullName,
+        String alias,
+        String email,
+        String password,
+        String role,
+        String major,
+        Integer year,
+        Long groupId,
+        Long scheduleId,
+        Set<Long> courses
+) {
 
-    public static <B extends Builder<B>> Builder<B> builder() {
-        return new Builder<>();
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public Long getId() {
-        return id;
-    }
+    public static class Builder {
+        private Long id;
+        private String fullName;
+        private String alias;
+        private String email;
+        private String password;
+        private String role;
+        private String major;
+        private Integer year;
+        private Long groupId;
+        private Long scheduleId;
+        private Set<Long> courses;
 
-    public String getFullName() {
-        return fullName;
-    }
-
-    public String getAlias() {
-        return alias;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public static class Builder<B extends Builder<B>> {
-        Long id;
-        String fullName;
-        String alias;
-        String email;
-        String password;
-        String role;
-
-        protected B self() {
-            return (B) this;
-        }
-
-        public B id(Long id) {
+        public Builder id(Long id) {
             this.id = id;
-            return self();
+            return this;
         }
 
-        public B fullName(String fullName) {
+        public Builder fullName(String fullName) {
             this.fullName = fullName;
-            return self();
+            return this;
         }
 
-        public B alias(String alias) {
+        public Builder alias(String alias) {
             this.alias = alias;
-            return self();
+            return this;
         }
 
-        public B email(String email) {
+        public Builder email(String email) {
             this.email = email;
-            return self();
+            return this;
         }
 
-        public B password(String password) {
+        public Builder password(String password) {
             this.password = password;
-            return self();
+            return this;
         }
 
-        public B role(String role) {
+        public Builder role(String role) {
             this.role = role;
-            return self();
+            return this;
+        }
+
+        public Builder major(String major) {
+            this.major = major;
+            return this;
+        }
+
+        public Builder year(Integer year) {
+            this.year = year;
+            return this;
+        }
+
+        public Builder group(Long groupId) {
+            this.groupId = groupId;
+            return this;
+        }
+
+        public Builder scheduleId(Long scheduleId) {
+            this.scheduleId = scheduleId;
+            return this;
+        }
+
+        public Builder courses(Set<Long> courses) {
+            this.courses = courses;
+            return this;
         }
 
         public UserDto build() {
-            UserDto userDto = new UserDto();
-            userDto.id = id;
-            userDto.fullName = fullName;
-            userDto.alias = alias;
-            userDto.email = email;
-            userDto.password = password;
-            userDto.role = role;
-            return userDto;
+            return new UserDto(id, fullName, alias, email, password, role, major, year, groupId, scheduleId, courses);
         }
     }
 }

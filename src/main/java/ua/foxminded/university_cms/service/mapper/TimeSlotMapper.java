@@ -1,33 +1,23 @@
 package ua.foxminded.university_cms.service.mapper;
 
-import org.springframework.stereotype.Component;
-import ua.foxminded.university_cms.repository.Activity;
+import jakarta.validation.constraints.NotNull;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
-@Component
-public class TimeSlotMapper implements EntityDtoMapper<TimeSlot, TimeSlotDto> {
+import java.util.List;
 
+@Mapper(componentModel = "spring")
+public interface TimeSlotMapper {
 
-    @Override
-    public TimeSlotDto toDto(TimeSlot entity) {
-        return TimeSlotDto.builder()
-                .id(entity.getId())
-                .activity(entity.getActivity())
-                .room(entity.getRoom())
-                .startTime(entity.getStartTime())
-                .endTime(entity.getEndTime())
-                .build();
-    }
+    @Mapping(target = "scheduleId", source = "schedule.id")
+    TimeSlotDto toDto(@NotNull TimeSlot timeSlot);
 
-    @Override
-    public TimeSlot toEntity(TimeSlotDto dto) {
-        TimeSlot timeSlot = new TimeSlot();
-        timeSlot.setId(dto.id());
-        timeSlot.setStartTime(dto.startTime());
-        timeSlot.setEndTime(dto.endTime());
-        timeSlot.setActivity(Activity.valueOf(dto.activity()));
-        timeSlot.setRoom(dto.room());
-        return timeSlot;
-    }
+    @Mapping(target = "schedule", ignore = true)
+    TimeSlot toEntity(@NotNull TimeSlotDto dto);
+
+    List<TimeSlotDto> toDtoList(@NotNull List<TimeSlot> timeSlots);
+
+    List<TimeSlot> toEntityList(@NotNull List<TimeSlotDto> dtos);
 }

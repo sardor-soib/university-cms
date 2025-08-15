@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Users')}">
+    <title>Users - University CMS</title>
+</head>
+
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <h1>User Management</h1>
+
+    <!-- Success/Error Messages -->
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage}">
+        <span th:text="${successMessage}"></span>
+        <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+    </div>
+
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${errorMessage}">
+        <span th:text="${errorMessage}"></span>
+        <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+    </div>
+
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Users</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Alias</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Users -->
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.fullName}"></td>
+                    <td th:text="${user.alias}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td>
+                        <span class="badge bg-info" th:text="${user.role}">STUDENT</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary"
+                                data-bs-target="#changeRoleModal"
+                                data-bs-toggle="modal"
+                                th:data-current-role="${user.role}"
+                                th:data-user-id="${user.id}"
+                                th:data-user-name="${user.fullName}"
+                                type="button">
+                            Change Role
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Role Change Modal -->
+<div aria-hidden="true" aria-labelledby="changeRoleModalLabel" class="modal fade" id="changeRoleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changeRoleModalLabel">Change User Role</h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form id="changeRoleForm" method="post" th:action="@{/users/changeRole}">
+                <div class="modal-body">
+                    <input id="userId" name="userId" type="hidden">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="newRole">Select New Role:</label>
+                        <select class="form-select" id="newRole" name="newRole" required>
+                            <option value="">Select new role...</option>
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="TEACHER">TEACHER</option>
+                            <option value="STUDENT">STUDENT</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Warning:</strong> Changing a user's role will affect their permissions and access to
+                        system features.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Change Role</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Include role change JavaScript -->
+<script src="/js/role-change.js"></script>
+
+</body>
+</html>

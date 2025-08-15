@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.service.impl;
 
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +31,13 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public boolean isExist(Long id) {
+    public boolean isExist(@NotNull Long id) {
         logger.info("Checking if course with ID {} exists", id);
         return courseRepository.existsById(id);
     }
 
     @Override
-    public CourseDto create(CourseDto courseDto) {
+    public CourseDto create(@NotNull CourseDto courseDto) {
         logger.info("Creating course {}", courseDto);
         if (courseDto.id() != null && courseRepository.existsById(courseDto.id())) {
             throw new ResourceAlreadyExistsException("Course with id already exists: " + courseDto.id());
@@ -45,14 +46,14 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public CourseDto findById(Long id) {
+    public CourseDto findById(@NotNull Long id) {
         logger.info("Getting course by Id {}", id);
         Optional<Course> course = courseRepository.findById(id);
         return course.map(courseMapper::toDto).orElse(CourseDto.builder().build());
     }
 
     @Override
-    public List<CourseDto> findByName(String name) {
+    public List<CourseDto> findByName(@NotNull String name) {
         logger.info("Finding courses by name: {}", name);
         Optional<List<Course>> courses = courseRepository.findByName(name);
         return courses.map(courseMapper::toDtoList).orElseGet(List::of);
@@ -65,7 +66,7 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public CourseDto update(Long id, CourseDto courseDto) {
+    public CourseDto update(@NotNull Long id, @NotNull CourseDto courseDto) {
         if (!isExist(id)) {
             throw new ResourceNotFoundException("Course not found with id: " + id);
         }
@@ -75,7 +76,7 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public void remove(Long id) {
+    public void remove(@NotNull Long id) {
         logger.info("Removing course with ID {}", id);
         if (!isExist(id)) {
             throw new ResourceNotFoundException(String.format("Course with id: %d not found", id));

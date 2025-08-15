@@ -1,12 +1,56 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Welcome')}"><title>Welcome - University CMS</title></head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Welcome')}">
+    <title>Page Name - University CMS</title>
+</head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div th:replace="~{fragments/empty_navbar :: empty_navbar}"></div>
 
-<div class="container mt-4">
-    <h1>Welcome to My App</h1>
-    <p>Select an entity from the menu above.</p>
+<div class="welcome-hero">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <div class="welcome-content">
+                    <i class="fas fa-university welcome-icon"></i>
+                    <h1 class="welcome-title">Welcome to University CMS</h1>
+                    <p class="welcome-subtitle">Your comprehensive solution for managing university schedules, courses,
+                        and academic activities.</p>
+                    <div class="welcome-buttons">
+                        <a class="btn btn-primary btn-gradient btn-lg me-3" th:href="@{/login}">Get Started</a>
+                        <a class="btn btn-outline-light btn-lg" href="#features">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features-section" id="features">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-calendar-alt feature-icon"></i>
+                    <h3>Schedule Management</h3>
+                    <p>Efficiently manage and organize class schedules, time slots, and academic activities.</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-users feature-icon"></i>
+                    <h3>User Management</h3>
+                    <p>Handle students, teachers, and administrators with comprehensive role-based access.</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-book feature-icon"></i>
+                    <h3>Course Tracking</h3>
+                    <p>Track courses, groups, and academic progress with detailed reporting capabilities.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

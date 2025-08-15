@@ -1,22 +1,23 @@
 package ua.foxminded.university_cms.service;
 
+import jakarta.validation.constraints.NotNull;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
 import java.util.List;
 
 public interface CourseManager {
 
-    boolean isExist(Long id);
+    boolean isExist(@NotNull Long id);
 
-    CourseDto create(CourseDto courseDto);
+    CourseDto create(@NotNull CourseDto courseDto);
 
-    CourseDto findById(Long id);
+    CourseDto findById(@NotNull Long id);
 
-    List<CourseDto> findByName(String name);
+    List<CourseDto> findByName(@NotNull String name);
 
     List<CourseDto> findAll();
 
-    CourseDto update(Long id, CourseDto courseDto);
+    CourseDto update(@NotNull Long id, @NotNull CourseDto courseDto);
 
-    void remove(Long id);
+    void remove(@NotNull Long id);
 }

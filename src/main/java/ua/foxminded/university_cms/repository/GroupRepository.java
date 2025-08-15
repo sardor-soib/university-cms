@@ -15,14 +15,14 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
 
     Optional<List<Group>> findByName(String name);
 
-    @Query("SELECT g FROM Group g WHERE SIZE(g.students) = :count")
-    Optional<List<Group>> findByStudentCount(@Param("count") Integer count);
+    @Query("SELECT g FROM Group g WHERE SIZE(g.users) = :count")
+    Optional<List<Group>> findByUserCount(@Param("count") Integer count);
 
     @Modifying
-    @Query(value = "UPDATE students SET group_id = :groupId WHERE user_id = :studentId", nativeQuery = true)
-    void addStudentToGroup(@Param("groupId") Long groupId, @Param("studentId") Long studentId);
+    @Query(value = "UPDATE users SET group_id = :groupId WHERE user_id = :userId", nativeQuery = true)
+    void addUserToGroup(@Param("groupId") Long groupId, @Param("userId") Long userId);
 
     @Modifying
-    @Query(value = "UPDATE students SET group_id = NULL WHERE user_id = :studentId AND group_id = :groupId", nativeQuery = true)
-    void removeStudentFromGroup(@Param("groupId") Long groupId, @Param("studentId") Long studentId);
+    @Query(value = "UPDATE users SET group_id = NULL WHERE user_id = :userId AND group_id = :groupId", nativeQuery = true)
+    void removeUsersFromGroup(@Param("groupId") Long groupId, @Param("userId") Long userId);
 }
