@@ -6,7 +6,8 @@ public enum Role {
     ADMIN("ADMIN"),
     STUDENT("STUDENT"),
     TEACHER("TEACHER"),
-    USER("USER");
+    USER("USER"),
+    STAFF("STAFF");
 
     static final Random random = new Random();
     private final String roleName;

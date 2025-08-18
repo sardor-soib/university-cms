@@ -1,6 +1,8 @@
 package ua.foxminded.university_cms.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ua.foxminded.university_cms.repository.entity.Course;
 
@@ -11,4 +13,8 @@ import java.util.Optional;
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
     Optional<List<Course>> findByName(String name);
+
+    @Query("SELECT c FROM Course c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) OR LOWER(c.description) LIKE LOWER(CONCAT('%', :name, '%'))")
+    Optional<List<Course>> findByNameContainingIgnoreCase(@Param("name") String name);
+
 }
