@@ -464,3 +464,81 @@ h1, h2, h3 {
     transform: translateY(-1px);
     box-shadow: 0 4px 8px rgba(107, 114, 128, 0.3);
 }
+
+/* ================================
+   Form Styles (Course CRUD, etc.)
+================================ */
+
+/* General Form Container */
+.form-container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px 40px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e9ecef;
+}
+
+/* Form Headings */
+.form-container h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 25px;
+    text-align: center;
+    color: #343a40;
+}
+
+/* Input Fields */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.form-control {
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    font-size: 16px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    box-sizing: border-box;
+    background-color: #fff;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3b82f6; /* same as btn-primary */
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* Textarea */
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* Form Buttons */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 25px;
+}
+
+.form-actions .btn {
+    min-width: 120px;
+    font-size: 15px;
+}
+
+/* Validation / Error Messages */
+.form-error {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: #dc2626;
+}

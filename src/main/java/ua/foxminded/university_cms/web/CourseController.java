@@ -1,6 +1,7 @@
 package ua.foxminded.university_cms.web;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -10,8 +11,10 @@ import ua.foxminded.university_cms.web.dto.CourseDto;
 import java.util.Objects;
 
 @Controller
+@RequestMapping("/courses")
 public class CourseController {
 
+    private static final String REDIRECT = "redirect:/courses";
     private final CourseManager courseService;
 
     @Autowired
@@ -19,48 +22,64 @@ public class CourseController {
         this.courseService = courseService;
     }
 
-    @PostMapping("/api/courses")
-    @ResponseBody
-    public CourseDto create(@RequestBody CourseDto courseDto) {
-        return courseService.create(courseDto);
-    }
-
-    @GetMapping("/api/courses")
-    @ResponseBody
-    public Iterable<CourseDto> findAllApi() {
-        return courseService.findAll();
-    }
-
-    @GetMapping("/courses")
-    public String findAllWeb(Model model) {
+    // List all
+    @GetMapping
+    public String listAllCourses(Model model) {
         model.addAttribute("courses", courseService.findAll());
-        return "course/Courses";
+        return "course/list";
     }
 
-    @GetMapping("/api/courses/{id}")
-    @ResponseBody
-    public CourseDto findById(@PathVariable Long id) {
-        return courseService.findById(id);
+    // Show create form
+    @GetMapping("/new")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String showCreateForm(Model model) {
+        model.addAttribute("course", CourseDto.builder().build());
+        return "course/form";
     }
 
-    @GetMapping("/api/courses/name/{name}")
-    @ResponseBody
-    public Iterable<CourseDto> findByName(@PathVariable String name) {
-        return courseService.findByName(name);
+    // Handle create
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String addCourse(@ModelAttribute("course") CourseDto courseDto) {
+        courseService.create(courseDto);
+        return REDIRECT;
     }
 
-    @PutMapping("/api/courses/{id}")
-    @ResponseBody
-    public CourseDto update(@PathVariable Long id, @RequestBody CourseDto courseDto) {
+    // Show edit form
+    @GetMapping("/{id}/edit")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String showEditForm(@PathVariable Long id, Model model) {
+        model.addAttribute("course", courseService.findById(id));
+        return "course/form";
+    }
+
+    // Handle update
+    @PostMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String updateCourse(@PathVariable Long id, @ModelAttribute("course") CourseDto courseDto) {
         if (!Objects.equals(courseDto.id(), id)) {
             throw new IllegalArgumentException("Invalid ID provided");
         }
-        return courseService.update(id, courseDto);
+        courseService.update(id, courseDto);
+        return REDIRECT;
     }
 
-    @DeleteMapping("/api/courses/{id}")
-    @ResponseBody
-    public void delete(@PathVariable Long id) {
+    // Handle delete (still POST for browser compatibility)
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String delete(@PathVariable Long id) {
         courseService.remove(id);
+        return REDIRECT;
+    }
+
+    // Search
+    @GetMapping("/search")
+    public String searchCourses(@RequestParam(required = false) String query, Model model) {
+        if (query != null && !query.isBlank()) {
+            model.addAttribute("courses", courseService.findByName(query));
+        } else {
+            model.addAttribute("courses", courseService.findAll());
+        }
+        return "course/list";
     }
 }
