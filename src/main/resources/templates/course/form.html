@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html layout:decorate="~{fragments/layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+
+<body>
+<div class="container mt-5 content" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <div class="card-body">
+            <h2 class="mb-4 fw-bold" th:text="${course.id} != null ? 'Edit Course' : 'Add New Course'"></h2>
+
+            <form method="post"
+                  th:action="${course.id} != null ?
+                              @{/courses/{id}(id=${course.id})} :
+                              @{/courses}" th:object="${course}">
+
+                <!-- Course Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Course Name</label>
+                    <input class="form-control" placeholder="Enter course name" required
+                           th:field="*{name}" type="text"/>
+                </div>
+
+                <!-- Course Description -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea class="form-control" placeholder="Enter course description" rows="4"
+                              th:field="*{description}"></textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-secondary" th:href=" @{/courses}">Cancel</a>
+                    <button class="btn btn-success" type="submit">
+                        <span th:text="${course.id != null ? 'Update Course' : 'Create Course'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

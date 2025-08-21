@@ -54,10 +54,11 @@ public class CourseService implements CourseManager {
 
     @Override
     public List<CourseDto> findByName(@NotNull String name) {
-        logger.info("Finding courses by name: {}", name);
-        Optional<List<Course>> courses = courseRepository.findByName(name);
+        logger.info("Finding courses by name containing: {}", name);
+        Optional<List<Course>> courses = courseRepository.findByNameContainingIgnoreCase(name);
         return courses.map(courseMapper::toDtoList).orElseGet(List::of);
     }
+
 
     @Override
     public List<CourseDto> findAll() {

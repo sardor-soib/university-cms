@@ -21,8 +21,8 @@ spring:
     schemas: university_cms
     baseline-on-migrate: true
   thymeleaf:
-    cache: false
     enabled: true
+    cache: false
     prefix: classpath:/templates/
     suffix: .html
     mode: HTML
@@ -37,6 +37,10 @@ spring:
     remote:
       restart:
         enabled: true
+  web:
+    resources:
+      cache:
+        period: 0
 
 logging:
   level:

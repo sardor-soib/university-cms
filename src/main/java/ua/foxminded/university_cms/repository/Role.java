@@ -3,10 +3,11 @@ package ua.foxminded.university_cms.repository;
 import java.util.Random;
 
 public enum Role {
-    ADMIN("ADMIN"),
-    STUDENT("STUDENT"),
-    TEACHER("TEACHER"),
-    USER("USER");
+    ADMIN("ROLE_ADMIN"),
+    STUDENT("ROLE_STUDENT"),
+    TEACHER("ROLE_TEACHER"),
+    USER("ROLE_USER"),
+    STAFF("ROLE_STAFF");
 
     static final Random random = new Random();
     private final String roleName;
