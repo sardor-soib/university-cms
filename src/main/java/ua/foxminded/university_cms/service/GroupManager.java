@@ -13,7 +13,7 @@ public interface GroupManager {
 
     GroupDto findById(@NotNull Long id);
 
-    List<GroupDto> findByName(@NotNull String name);
+    List<GroupDto> findByNameCriteria(@NotNull String name);
 
     List<GroupDto> findByStudentCount(@NotNull Integer count);
 
