@@ -73,7 +73,7 @@ public record UserDto(
             return this;
         }
 
-        public Builder group(Long groupId) {
+        public Builder groupId(Long groupId) {
             this.groupId = groupId;
             return this;
         }

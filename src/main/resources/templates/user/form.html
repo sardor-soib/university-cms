@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html layout:decorate="~{fragments/layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+
+<body>
+<div class="container mt-5 content" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <div class="card-body">
+            <h2 class="mb-4 fw-bold" th:text="${user.id} != null ? 'Edit User' : 'Add New User'"></h2>
+
+            <form method="post"
+                  th:action="${user.id} != null ? @{/users/{id}(id=${user.id})} : @{/users}"
+                  th:object="${user}">
+
+                <!-- Full Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="fullName">Full Name</label>
+                    <input class="form-control" id="fullName" placeholder="Enter full name" required
+                           th:field="*{fullName}" type="text"/>
+                </div>
+
+                <!-- Alias -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="alias">Alias</label>
+                    <input class="form-control" id="alias" placeholder="Enter alias" required
+                           th:field="*{alias}" type="text"/>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="email">Email</label>
+                    <input class="form-control" id= "email" placeholder="Enter email" required
+                           th:field="*{email}" type="text"/>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="password">Password</label>
+                    <input class="form-control" id="password"
+                           th:placeholder="${user.id == null} ? 'Enter password' : 'Leave blank to keep current password'"
+                           th:required="${user.id == null}"
+                           th:field="*{password}" type="password"/>
+                </div>
+
+                <!-- Role -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="role">Role</label>
+                    <select class="form-select" id="role" required th:field="*{role}">
+                        <option value="">Select a role...</option>
+                        <option th:each="roleValue : ${T(ua.foxminded.university_cms.repository.Role).values()}"
+                                th:text="${roleValue}"
+                                th:value="${roleValue}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-secondary" th:href=" @{/users}">Cancel</a>
+                    <button class="btn btn-success" type="submit">
+                        <span th:text="${user.id != null ? 'Update User' : 'Create User'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

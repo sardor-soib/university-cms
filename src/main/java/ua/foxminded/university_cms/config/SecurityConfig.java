@@ -19,8 +19,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/welcome", "/css/**", "/js/**", "/static/js/**", "/favicon.ico", "/webjars/**").permitAll()
+                        .requestMatchers("/users/students", "/users/teachers").hasRole("STAFF")
                         .requestMatchers("/users/**", "/groups/**").hasRole("ADMIN")
-                        .requestMatchers("/courses/**", "/schedules/**").hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+                        .requestMatchers("/courses/**", "/schedules/**").hasAnyRole("ADMIN", "TEACHER", "STUDENT", "STAFF")
 
                         .anyRequest().authenticated()
                 )

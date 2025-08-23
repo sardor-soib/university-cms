@@ -20,6 +20,7 @@ import ua.foxminded.university_cms.web.dto.CourseDto;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserService implements UserManager, EnrollmentManager {
@@ -55,6 +56,13 @@ public class UserService implements UserManager, EnrollmentManager {
         return userMapper.toDtoList(users);
     }
 
+    public List<UserDto> findAllByRole(@NotNull String role) {
+        logger.info("Fetching all users from repository");
+        List<User> users = userRepository.findAllByRole(Role.valueOf(role));
+        logger.info("Found {} {}s in the database", users.size(), role);
+        return userMapper.toDtoList(users);
+    }
+
     @Override
     public UserDto update(@NotNull Long id, @NotNull UserDto dto) {
         logger.info("Updating user with id {}", id);
@@ -63,7 +71,6 @@ public class UserService implements UserManager, EnrollmentManager {
             throw new ResourceNotFoundException(String.format("User not found with id: %d", id));
         }
         User user = userMapper.toEntity(dto);
-        user.setId(id);
         return userMapper.toDto(userRepository.save(user));
     }
 
@@ -83,16 +90,15 @@ public class UserService implements UserManager, EnrollmentManager {
     }
 
     public UserDto findByAlias(@NotNull String alias) {
-        User user = userRepository.findByAlias(alias)
-                .orElseThrow(() -> new ResourceNotFoundException("User with alias '%s' not found".formatted(alias)));
-        return userMapper.toDto(user);
+        Optional<User> user = userRepository.findByAlias(alias);
+        return user.map(userMapper::toDto).orElse(null);
     }
 
-    public UserDto findByEmail(@NotNull String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User with email '%s' not found".formatted(email)));
-        return userMapper.toDto(user);
+    public List<UserDto> findByKeyFieldsContaining(@NotNull String query) {
+        List<User> users = userRepository.findByKeyFieldsContainingIgnoreCase(query);
+        return userMapper.toDtoList(users);
     }
+
 
     @Transactional
     public void changeRole(@NotNull Long id, @NotNull String role) {

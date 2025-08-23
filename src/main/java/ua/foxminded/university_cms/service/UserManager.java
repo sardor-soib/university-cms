@@ -11,9 +11,9 @@ public interface UserManager {
 
     UserDto findById(@NotNull Long id);
 
-    UserDto findByAlias(@NotNull String alias);
+    List<UserDto> findAllByRole(@NotNull String role);
 
-    UserDto findByEmail(@NotNull String email);
+    List<UserDto> findByKeyFieldsContaining(@NotNull String query);
 
     List<UserDto> findAll();
 

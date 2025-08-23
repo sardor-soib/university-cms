@@ -8,14 +8,27 @@ import org.springframework.stereotype.Repository;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.repository.entity.User;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    Optional<User> findByFullName(String fullName);
+
     Optional<User> findByAlias(String alias);
 
     Optional<User> findByEmail(String email);
+
+    @Query("""
+            SELECT u FROM User u
+            WHERE LOWER(u.fullName) LIKE LOWER(CONCAT(:query, '%'))
+               OR LOWER(u.email)    LIKE LOWER(CONCAT(:query, '%'))
+               OR LOWER(u.alias)    LIKE LOWER(CONCAT(:query, '%'))
+            """)
+    List<User> findByKeyFieldsContainingIgnoreCase(String query);
+
+    List<User> findAllByRole(Role role);
 
     Role getRoleByAlias(String alias);
 
