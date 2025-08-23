@@ -79,13 +79,11 @@
                             <div class="col-4"><strong>Role:</strong></div>
                             <div class="col-8"><span class="badge bg-primary" th:text="${userRole}">Role</span></div>
                         </div>
-                        <div class="row mb-2"
-                             th:if="${user instanceof T(ua.foxminded.university_cms.repository.entity.Student)}">
+                        <div class="row mb-2" th:if="${user.role == 'STUDENT'}">
                             <div class="col-4"><strong>Major:</strong></div>
                             <div class="col-8" th:text="${user.major}">Major</div>
                         </div>
-                        <div class="row mb-2"
-                             th:if="${user instanceof T(ua.foxminded.university_cms.repository.entity.Student)}">
+                        <div class="row mb-2" th:if="${user.role == 'STUDENT'}">
                             <div class="col-4"><strong>Year:</strong></div>
                             <div class="col-8" th:text="${user.year}">Year</div>
                         </div>

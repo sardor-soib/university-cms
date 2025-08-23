@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html layout:decorate="~{fragments/layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Groups</title>
+</head>
+
+<!-- extend base layout -->
+<body>
+
+<!-- this will be injected into the layout's content fragment -->
+<main class="container mt-4 content" layout:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark" th:href="@{/groups}">Groups</a>
+        </h1>
+
+        <div class="d-flex gap-2">
+            <!-- Search form -->
+            <form class="d-flex" method="get" th:action="@{/groups/search}">
+                <div class="input-group">
+                    <input class="form-control" name="query" placeholder="Search groups...(num for student count)"
+                           required th:value="${param.query}"
+                           type="text">
+                    <button class="btn btn-read" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <button class="btn btn-create"
+                onclick="window.location.href='/groups/new'"
+                sec:authorize="hasRole('ADMIN')">
+            Add Group
+        </button>
+    </div>
+
+    <!-- Search results indicator -->
+    <div class="alert alert-info" th:if="${param.query}">
+        <span th:text="'Search results for: ' + ${param.query[0]}"></span>
+    </div>
+
+    <!-- Groups table -->
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Group Name</th>
+            <th>Students</th>
+            <th sec:authorize="hasRole('ADMIN')">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="group : ${groups}">
+            <td th:text="${group.id}"></td>
+            <td th:text="${group.name}"></td>
+            <td th:text="${group.studentCount}"></td>
+            <td class="d-flex justify-content-end gap-2" sec:authorize="hasRole('ADMIN')">
+                <!-- Edit -->
+                <button class="btn btn-edit btn-sm"
+                        th:attr="data-id=${group.id},data-name=${group.name}"
+                        th:onclick="'window.location.href=\'' + @{/groups/{id}/edit(id=${group.id})} + '\''">
+                    Edit
+                </button>
+                <!-- Delete -->
+                <form method="post" onsubmit="return window.confirm('Are you sure you want to delete this group?')"
+                      style="display: inline;"
+                      th:action="@{/groups/{id}/delete(id=${group.id})}">
+                    <button class="btn btn-delete btn-sm" type="submit">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

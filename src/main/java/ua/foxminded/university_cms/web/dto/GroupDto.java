@@ -2,7 +2,8 @@ package ua.foxminded.university_cms.web.dto;
 
 public record GroupDto(
         Long id,
-        String name
+        String name,
+        Integer studentCount
 ) {
 
     public static GroupDto.Builder builder() {
@@ -12,6 +13,7 @@ public record GroupDto(
     public static class Builder {
         private Long id;
         private String name;
+        private Integer studentCount;
 
         public GroupDto.Builder id(Long id) {
             this.id = id;
@@ -23,8 +25,13 @@ public record GroupDto(
             return this;
         }
 
+        public GroupDto.Builder studentCount(Integer studentCount) {
+            this.studentCount = studentCount;
+            return this;
+        }
+
         public GroupDto build() {
-            return new GroupDto(id, name);
+            return new GroupDto(id, name, studentCount);
         }
     }
 }
