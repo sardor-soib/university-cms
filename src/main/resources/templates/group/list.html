@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html layout:decorate="~{fragments/layout}"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+<html lang="en" layout:decorate="~{fragments/layout}"
+      xmlns:layout="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org">"
 
 <head>
-    <title>Groups</title>
+    <title>University-CMS Groups</title>
 </head>
 
 <!-- extend base layout -->
@@ -23,7 +23,7 @@
             <!-- Search form -->
             <form class="d-flex" method="get" th:action="@{/groups/search}">
                 <div class="input-group">
-                    <input class="form-control" name="query" placeholder="Search groups...(num for student count)"
+                    <input class="form-control" name="query" placeholder="Search groups..."
                            required th:value="${param.query}"
                            type="text">
                     <button class="btn btn-read" type="submit">Search</button>

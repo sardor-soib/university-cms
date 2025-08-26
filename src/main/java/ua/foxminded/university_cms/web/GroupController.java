@@ -15,7 +15,11 @@ import java.util.Objects;
 @RequestMapping("/groups")
 public class GroupController {
 
-    private static final String REDIRECT = "redirect:/groups";
+    private static final String REDIRECT = "redirect:/groups"; //redirect after create/update/delete
+    private static final String LIST = "group/list"; //groups list page
+    private static final String FORM = "group/form"; //form for update/delete
+    private static final String GROUPS = "groups"; //attributeName
+
     private final GroupManager groupService;
 
 
@@ -27,15 +31,15 @@ public class GroupController {
 
     @GetMapping
     public String listAllGroups(Model model) {
-        model.addAttribute("groups", groupService.findAll());
-        return "group/list";
+        model.addAttribute(GROUPS, groupService.findAll());
+        return LIST;
     }
 
     @GetMapping("/new")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showCreateForm(Model model) {
         model.addAttribute("group", GroupDto.builder().build());
-        return "group/form";
+        return FORM;
     }
 
     @PostMapping
@@ -49,7 +53,7 @@ public class GroupController {
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showEditForm(@PathVariable Long id, Model model) {
         model.addAttribute("group", groupService.findById(id));
-        return "group/form";
+        return FORM;
     }
 
     @PostMapping("/{id}")
@@ -72,13 +76,13 @@ public class GroupController {
     @GetMapping("/search")
     public String searchGroups(@RequestParam(required = false) String query, Model model) {
         if (query == null || query.isBlank()) {
-            model.addAttribute("groups", groupService.findAll());
+            model.addAttribute(GROUPS, groupService.findAll());
         } else if (query.matches("\\s+-\\d+")) {
-            model.addAttribute("groups", groupService.findByNameCriteria(query));
+            model.addAttribute(GROUPS, groupService.findByNameCriteria(query));
         } else if (query.matches("\\d+")) {
-            model.addAttribute("groups", groupService.findByStudentCount(Integer.parseInt(query)));
+            model.addAttribute(GROUPS, groupService.findByStudentCount(Integer.parseInt(query)));
         } else
-            model.addAttribute("groups", List.of());
-        return "group/list";
+            model.addAttribute(GROUPS, List.of());
+        return LIST;
     }
 }
