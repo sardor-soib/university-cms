@@ -11,6 +11,7 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface GroupMapper {
 
+    @Mapping(target = "studentCount", expression = "java(group.getUsers() != null ? group.getUsers().size() : 0)")
     GroupDto toDto(@NotNull Group group);
 
     @Mapping(target = "users", ignore = true)

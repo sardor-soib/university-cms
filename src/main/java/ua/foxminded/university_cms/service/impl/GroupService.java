@@ -53,9 +53,9 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public List<GroupDto> findByName(@NotNull String name) {
+    public List<GroupDto> findByNameCriteria(@NotNull String name) {
         logger.info("Finding groups by name {}", name);
-        Optional<List<Group>> groups = groupRepository.findByName(name);
+        Optional<List<Group>> groups = groupRepository.findByNameContainingIgnoreCase(name);
         return groups.map(groupMapper::toDtoList)
                 .orElseGet(List::of);
     }
