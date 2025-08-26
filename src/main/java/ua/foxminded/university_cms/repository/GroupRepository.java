@@ -15,6 +15,8 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
 
     Optional<List<Group>> findByName(String name);
 
+    Optional<List<Group>> findByNameContainingIgnoreCase(String name);
+
     @Query("SELECT g FROM Group g WHERE SIZE(g.users) = :count")
     Optional<List<Group>> findByUserCount(@Param("count") Integer count);
 

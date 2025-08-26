@@ -1,6 +1,7 @@
 package ua.foxminded.university_cms.web;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -11,57 +12,77 @@ import java.util.List;
 import java.util.Objects;
 
 @Controller
+@RequestMapping("/groups")
 public class GroupController {
 
+    private static final String REDIRECT = "redirect:/groups"; //redirect after create/update/delete
+    private static final String LIST = "group/list"; //groups list page
+    private static final String FORM = "group/form"; //form for update/delete
+    private static final String GROUPS = "groups"; //attributeName
+
     private final GroupManager groupService;
+
 
     @Autowired
     public GroupController(GroupManager groupService) {
         this.groupService = groupService;
     }
 
-    @PostMapping("/api/groups")
-    @ResponseBody
-    public GroupDto create(@RequestBody GroupDto groupDto) {
-        return groupService.create(groupDto);
+
+    @GetMapping
+    public String listAllGroups(Model model) {
+        model.addAttribute(GROUPS, groupService.findAll());
+        return LIST;
     }
 
-    @GetMapping("/api/groups/{id}")
-    @ResponseBody
-    public GroupDto findById(@PathVariable Long id) {
-        return groupService.findById(id);
+    @GetMapping("/new")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String showCreateForm(Model model) {
+        model.addAttribute("group", GroupDto.builder().build());
+        return FORM;
     }
 
-    @GetMapping("/api/groups")
-    @ResponseBody
-    public Iterable<GroupDto> findAllApi() {
-        return groupService.findAll();
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String addGroup(@ModelAttribute GroupDto groupDto) {
+        groupService.create(groupDto);
+        return REDIRECT;
     }
 
-    @GetMapping("/groups")
-    public String findAllWeb(Model model) {
-        model.addAttribute("groups", groupService.findAll());
-        return "group/Groups";
+    @GetMapping("/{id}/edit")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String showEditForm(@PathVariable Long id, Model model) {
+        model.addAttribute("group", groupService.findById(id));
+        return FORM;
     }
 
-    @GetMapping("/api/groups/name/{name}")
-    @ResponseBody
-    public List<GroupDto> findByName(@PathVariable String name) {
-        return groupService.findByName(name);
-    }
-
-    @PutMapping("/api/groups/{id}")
-    @ResponseBody
-    public GroupDto update(@PathVariable Long id, @RequestBody GroupDto groupDto) {
+    @PostMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String update(@PathVariable Long id, @ModelAttribute GroupDto groupDto) {
         if (!Objects.equals(groupDto.id(), id)) {
             throw new IllegalArgumentException("Invalid ID provided");
         }
-        return groupService.update(id, groupDto);
+        groupService.update(id, groupDto);
+        return REDIRECT;
     }
 
-    @DeleteMapping("/api/groups/{id}")
-    @ResponseBody
-    public void remove(@PathVariable Long id) {
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String delete(@PathVariable Long id) {
         groupService.remove(id);
+        return REDIRECT;
+    }
+
+    @GetMapping("/search")
+    public String searchGroups(@RequestParam(required = false) String query, Model model) {
+        if (query == null || query.isBlank()) {
+            model.addAttribute(GROUPS, groupService.findAll());
+        } else if (query.matches("\\s+-\\d+")) {
+            model.addAttribute(GROUPS, groupService.findByNameCriteria(query));
+        } else if (query.matches("\\d+")) {
+            model.addAttribute(GROUPS, groupService.findByStudentCount(Integer.parseInt(query)));
+        } else
+            model.addAttribute(GROUPS, List.of());
+        return LIST;
     }
 }
