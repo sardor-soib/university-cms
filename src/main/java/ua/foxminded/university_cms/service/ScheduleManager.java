@@ -5,15 +5,13 @@ import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.util.List;
 
-public interface ScheduleManager {
+public interface ScheduleManager extends Schedulable {
 
     boolean isExists(@NotNull Long id);
 
     ScheduleDto create(@NotNull ScheduleDto scheduleDto);
 
-    ScheduleDto findDailySchedule(@NotNull Long ownerId, Integer dayOfMonth);
-
-    List<ScheduleDto> findMonthlySchedule(@NotNull Long ownerId, Integer month);
+    List<ScheduleDto> findByOwnerId(@NotNull Long ownerId);
 
     List<ScheduleDto> findAll();
 

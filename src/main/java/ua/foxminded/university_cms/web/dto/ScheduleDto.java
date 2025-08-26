@@ -7,9 +7,7 @@ import java.util.List;
 public record ScheduleDto(
         Long id,
         @NotNull Long ownerId,
-        @NotNull Integer month,
-        @NotNull Integer dayOfMonth,
-        @NotNull String dayOfWeek,
+        @NotNull String localDate,
         @NotNull List<TimeSlotDto> timeSlots) {
 
     public static ScheduleDto.Builder builder() {
@@ -19,9 +17,7 @@ public record ScheduleDto(
     public static class Builder {
         private Long id;
         private Long ownerId;
-        private Integer month;
-        private Integer dayOfMonth;
-        private String dayOfWeek;
+        private String localDate;
         private List<TimeSlotDto> timeSlots;
 
 
@@ -35,21 +31,10 @@ public record ScheduleDto(
             return this;
         }
 
-        public ScheduleDto.Builder month(Integer month) {
-            this.month = month;
+        public ScheduleDto.Builder localDate(String localDate) {
+            this.localDate = localDate;
             return this;
         }
-
-        public ScheduleDto.Builder dayOfMonth(Integer dayOfMonth) {
-            this.dayOfMonth = dayOfMonth;
-            return this;
-        }
-
-        public ScheduleDto.Builder dayOfWeek(String dayOfWeek) {
-            this.dayOfWeek = dayOfWeek;
-            return this;
-        }
-
 
         public ScheduleDto.Builder timeSlots(List<TimeSlotDto> timeSlots) {
             this.timeSlots = timeSlots;
@@ -57,7 +42,7 @@ public record ScheduleDto(
         }
 
         public ScheduleDto build() {
-            return new ScheduleDto(id, ownerId, month, dayOfMonth, dayOfWeek, timeSlots);
+            return new ScheduleDto(id, ownerId, localDate, timeSlots);
         }
     }
 }

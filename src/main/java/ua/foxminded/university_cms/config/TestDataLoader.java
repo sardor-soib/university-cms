@@ -50,27 +50,22 @@ public class TestDataLoader implements ApplicationRunner {
     }
 
     private void loadTestData() {
-        List<User> users = new ArrayList<>();
-
-        List<Schedule> schedules = new ArrayList<>();
-        if (scheduleRepository.count() == 0) {
-            logger.info("Loading test schedules data...");
-            schedules = TestDataProvider.getTestSchedules(users);
-            scheduleRepository.saveAll(schedules);
-        }
-
-        if (timeSlotRepository.count() == 0) {
-            logger.info("Loading test timeslots data...");
-            timeSlotRepository.saveAll(TestDataProvider.getTestTimeSlots(schedules));
-        }
 
         if (userRepository.count() == 0) {
             logger.info("Loading test users data...");
             //master admin
             userRepository.save(User.builder().role(Role.ADMIN).fullName("ADMINISTRATOR").alias("admin").password("admin").email("").build());
 
-            users = TestDataProvider.getTestUsers();
-            userRepository.saveAll(users);
+            userRepository.saveAll(TestDataProvider.getTestUsers());
+        }
+
+        List<User> users = userRepository.findAll();
+
+
+        if (scheduleRepository.count() == 0) {
+            List<Schedule> schedules = TestDataProvider.getTestSchedules(users);
+            logger.info("Loading test schedules data... {}", schedules.size());
+            scheduleRepository.saveAll(schedules);
         }
 
         if (groupRepository.count() == 0) {
