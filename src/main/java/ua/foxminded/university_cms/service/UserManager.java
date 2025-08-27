@@ -24,6 +24,8 @@ public interface UserManager {
 
     void remove(@NotNull Long id);
 
+    List<UserDto> findByGroup(@NotNull Long groupId);
+
     void changeRole(@NotNull Long id, @NotNull String role);
 
     void updateEnrollments(Long userId, Long groupId, Set<Long> courseIds);

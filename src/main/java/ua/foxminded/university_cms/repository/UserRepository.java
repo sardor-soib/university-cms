@@ -21,6 +21,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    List<User> findByGroup(Group group);
+
     @Query("""
             SELECT u FROM User u
             WHERE LOWER(u.fullName) LIKE LOWER(CONCAT(:query, '%'))
@@ -68,4 +70,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     default void unassignFromGroup(Long id, Group group) {
         findById(id).ifPresent(entity -> entity.setGroup(null));
     }
+
+
 }

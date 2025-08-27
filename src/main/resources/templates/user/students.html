@@ -1,14 +1,48 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Students')}">
-    <title>Students - University CMS</title>
-</head>
+<html layout:decorate="~{fragments/layout(title='Students')}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
 
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container mt-4 content" layout:fragment="content">
 
-<div class="container mt-4">
-    <h1>Student Management</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark" th:href="@{/users/students}">Students</a>
+        </h1>
+
+        <div class="d-flex gap-2">
+            <!-- Search form -->
+            <form class="d-flex" method="get" th:action="@{/users/search}">
+                <div class="input-group">
+                    <input class="form-control" name="query" placeholder="Search users..."
+                           required th:value="${param.query}"
+                           type="text">
+                    <button class="btn btn-read" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Search results indicator -->
+        <div class="alert alert-info" th:if="${param.query}">
+            <span th:text="'Search results for: ' + ${param.query[0]}"></span>
+        </div>
+
+        <!-- Group Filter Form -->
+        <form class="d-flex" method="get" th:action="@{/users/students}">
+            <div class="input-group">
+                <select class="form-select" name="groupId" onchange="this.form.submit()">
+                    <option value="">-- Filter by Group --</option>
+                    <option th:each="group : ${allGroups}"
+                            th:selected="${selectedGroupId != null and selectedGroupId == group.id()}"
+                            th:text="${group.name()}"
+                            th:value="${group.id()}">
+                    </option>
+                </select>
+                <a class="btn btn-secondary" th:href="@{/users/students}">Clear Filter</a>
+            </div>
+        </form>
+    </div>
 
     <!-- Success/Error Messages -->
     <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage}">
@@ -20,7 +54,6 @@
         <span th:text="${errorMessage}"></span>
         <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
     </div>
-
 
     <!-- Students Table -->
     <div class="card">
@@ -38,6 +71,7 @@
                     <th>Year</th>
                     <th>Major</th>
                     <th>Role</th>
+                    <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -52,7 +86,7 @@
                     <td>
                         <span class="badge bg-info" th:text="${user.role}">STUDENT</span>
                     </td>
-                    <td>
+                    <td class="d-flex gap-2">
                         <!-- Enroll -->
                         <button class="btn btn-info btn-sm"
                                 th:onclick="'window.location.href=\'' + @{/enrollments/{id}(id=${user.id})} + '\''">
@@ -64,7 +98,6 @@
             </table>
         </div>
     </div>
-</div>
-
+</main>
 </body>
 </html>

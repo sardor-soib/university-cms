@@ -1,13 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:sec="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Users')}">
-    <title>Users - University CMS</title>
-</head>
+<html layout:decorate="~{fragments/layout(title='Users')}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:th="http://www.thymeleaf.org">
 
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
-
-<div class="container mt-4">
+<main class="container mt-4 content" layout:fragment="content">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>
             <a class="text-decoration-none text-dark" th:href="@{/users}">Users</a>
@@ -23,6 +21,11 @@
                     <button class="btn btn-read" type="submit">Search</button>
                 </div>
             </form>
+        </div>
+
+        <!-- Search results indicator -->
+        <div class="alert alert-info" th:if="${param.query}">
+            <span th:text="'Search results for: ' + ${param.query[0]}"></span>
         </div>
 
         <button class="btn btn-create"
@@ -41,11 +44,6 @@
     <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${errorMessage}">
         <span th:text="${errorMessage}"></span>
         <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
-    </div>
-
-    <!-- Search results indicator -->
-    <div class="alert alert-info" th:if="${param.query}">
-        <span th:text="'Search results for: ' + ${param.query[0]}"></span>
     </div>
 
     <!-- Users Table -->
@@ -78,6 +76,7 @@
                     <td class="d-flex gap-2">
                         <!-- Enroll -->
                         <button class="btn btn-info btn-sm"
+                                th:if="${user.role == 'STUDENT' or user.role == 'TEACHER'}"
                                 th:onclick="'window.location.href=\'' + @{/enrollments/{id}(id=${user.id})} + '\''">
                             Enroll
                         </button>
@@ -101,43 +100,6 @@
             </table>
         </div>
     </div>
-</div>
-
-<!-- Role Change Modal -->
-<div aria-hidden="true" aria-labelledby="changeRoleModalLabel" class="modal fade" id="changeRoleModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="changeRoleModalLabel">Change User Role</h5>
-                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
-            </div>
-            <form id="changeRoleForm" method="post" th:action="@{/users/changeRole}">
-                <div class="modal-body">
-                    <input id="userId" name="userId" type="hidden">
-
-                    <div class="mb-3">
-                        <label class="form-label" for="newRole">Select New Role:</label>
-                        <select class="form-select" id="newRole" name="newRole" required>
-                            <option value="">Select new role...</option>
-                            <option value="ADMIN">ADMIN</option>
-                            <option value="TEACHER">TEACHER</option>
-                            <option value="STUDENT">STUDENT</option>
-                        </select>
-                    </div>
-
-                    <div class="alert alert-warning" role="alert">
-                        <strong>Warning:</strong> Changing a user's role will affect their permissions and access to
-                        system features.
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                    <button class="btn btn-primary" type="submit">Change Role</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
+</main>
 </body>
 </html>

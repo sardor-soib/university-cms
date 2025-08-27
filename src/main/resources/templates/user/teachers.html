@@ -1,14 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Teachers')}">
-    <title>Teachers - University CMS</title>
-</head>
+<html layout:decorate="~{fragments/layout(title='Teachers')}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
 
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container mt-4 content" layout:fragment="content">
 
-<div class="container mt-4">
-    <h1>Teacher Management</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark" th:href="@{/users/students}">Students</a>
+        </h1>
+
+        <div class="d-flex gap-2">
+            <!-- Search form -->
+            <form class="d-flex" method="get" th:action="@{/users/search}">
+                <div class="input-group">
+                    <input class="form-control" name="query" placeholder="Search users..."
+                           required th:value="${param.query}"
+                           type="text">
+                    <button class="btn btn-read" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search results indicator -->
+    <div class="alert alert-info" th:if="${param.query}">
+        <span th:text="'Search results for: ' + ${param.query[0]}"></span>
+    </div>
 
     <!-- Success/Error Messages -->
     <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage}">
@@ -60,7 +79,7 @@
             </table>
         </div>
     </div>
-</div>
-
+    </div>
+</main>
 </body>
 </html>

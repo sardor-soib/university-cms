@@ -103,6 +103,14 @@ public class UserService implements UserManager {
     }
 
     @Override
+    public List<UserDto> findByGroup(@NotNull Long groupId) {
+        Group group = entityManager.getReference(Group.class, groupId);
+        List<User> users = userRepository.findByGroup(group);
+        return userMapper.toDtoList(users);
+    }
+
+
+    @Override
     @Transactional
     public void changeRole(@NotNull Long id, @NotNull String role) {
         logger.info("Changing role of user with id {} to {}", id, role);

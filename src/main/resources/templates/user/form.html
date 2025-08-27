@@ -31,7 +31,7 @@
                 <!-- Email -->
                 <div class="mb-3">
                     <label class="form-label fw-semibold" for="email">Email</label>
-                    <input class="form-control" id= "email" placeholder="Enter email" required
+                    <input class="form-control" id="email" placeholder="Enter email" required
                            th:field="*{email}" type="text"/>
                 </div>
 
@@ -39,9 +39,9 @@
                 <div class="mb-3">
                     <label class="form-label fw-semibold" for="password">Password</label>
                     <input class="form-control" id="password"
+                           th:field="*{password}"
                            th:placeholder="${user.id == null} ? 'Enter password' : 'Leave blank to keep current password'"
-                           th:required="${user.id == null}"
-                           th:field="*{password}" type="password"/>
+                           th:required="${user.id == null}" type="password"/>
                 </div>
 
                 <!-- Role -->

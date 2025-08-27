@@ -11,8 +11,16 @@
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
                 <!-- Users link -->
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/users}">Users</a>
+                </li>
+                <!-- Students link -->
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
+                    <a class="nav-link" th:href="@{/users/students}">Students</a>
+                </li>
+                <!--  Teachers link -->
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
+                    <a class="nav-link" th:href="@{/users/teachers}">Teachers</a>
                 </li>
                 <!-- Groups link -->
                 <li class="nav-item">

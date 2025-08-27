@@ -92,16 +92,4 @@ public class GroupService implements GroupManager {
         }
         groupRepository.deleteById(id);
     }
-
-    // Associates a student with a specific group for academic organization
-    void addStudentToGroup(@NotNull Long groupId, @NotNull Long studentId) {
-        logger.info("Adding student with ID {} to group with ID {}", studentId, groupId);
-        groupRepository.addUserToGroup(groupId, studentId);
-    }
-
-    // Removes the association between a student and a group
-    void removeStudentFromGroup(@NotNull Long groupId, @NotNull Long studentId) {
-        logger.info("Removing student with ID {} from group with ID {}", studentId, groupId);
-        groupRepository.removeUsersFromGroup(groupId, studentId);
-    }
 }

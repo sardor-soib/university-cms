@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.service.impl.CourseService;
+import ua.foxminded.university_cms.service.impl.GroupService;
 import ua.foxminded.university_cms.service.impl.UserService;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
@@ -16,18 +17,20 @@ import java.util.Objects;
 
 @Controller
 @RequestMapping("/users")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
 public class UserController {
 
     private static final String REDIRECT = "redirect:/users";
     private final UserService userService;
     private final CourseService courseService;
+    private final GroupService groupService;
 
 
     @Autowired
-    public UserController(UserService userService, CourseService courseService) {
+    public UserController(UserService userService, CourseService courseService, GroupService groupService) {
         this.userService = userService;
         this.courseService = courseService;
+        this.groupService = groupService;
     }
 
     @GetMapping
@@ -44,9 +47,16 @@ public class UserController {
 
     @GetMapping("/students")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
-    public String listAllStudents(Model model) {
-        List<UserDto> users = userService.findAllByRole("STUDENT");
+    public String listAllStudents(@RequestParam(name = "groupId", required = false) Long groupId, Model model) {
+        List<UserDto> users;
+        if (groupId != null) {
+            users = userService.findByGroup(groupId);
+        } else {
+            users = userService.findAllByRole("STUDENT");
+        }
         model.addAttribute("users", users);
+        model.addAttribute("allGroups", groupService.findAll());
+        model.addAttribute("selectedGroupId", groupId);
         return "user/students";
     }
 
