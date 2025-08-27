@@ -59,6 +59,11 @@ public class CourseService implements CourseManager {
         return courses.map(courseMapper::toDtoList).orElseGet(List::of);
     }
 
+    @Override
+    public List<CourseDto> getCoursesByUser(Long userId) {
+        logger.info("Retrieving courses for user with ID {}", userId);
+        return courseMapper.toDtoList(courseRepository.findByUsers_Id(userId));
+    }
 
     @Override
     public List<CourseDto> findAll() {

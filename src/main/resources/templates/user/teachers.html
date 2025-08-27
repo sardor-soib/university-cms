@@ -48,6 +48,13 @@
                     <td>
                         <span class="badge bg-info" th:text="${user.role}">Teacher</span>
                     </td>
+                    <td>
+                        <!-- Enroll -->
+                        <button class="btn btn-info btn-sm"
+                                th:onclick="'window.location.href=\'' + @{/enrollments/{id}(id=${user.id})} + '\''">
+                            Enroll
+                        </button>
+                    </td>
                 </tr>
                 </tbody>
             </table>

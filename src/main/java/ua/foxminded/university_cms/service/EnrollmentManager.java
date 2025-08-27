@@ -2,13 +2,22 @@ package ua.foxminded.university_cms.service;
 
 import jakarta.validation.constraints.NotNull;
 import ua.foxminded.university_cms.web.dto.CourseDto;
+import ua.foxminded.university_cms.web.dto.GroupDto;
+import ua.foxminded.university_cms.web.dto.UserDto;
 
 public interface EnrollmentManager {
 
-    boolean isEnrolledToCourse(@NotNull Long userId, @NotNull CourseDto courseDto, @NotNull String role);
+    boolean isEnrollable(@NotNull UserDto userDto);
 
-    void enrollToCourse(@NotNull Long userId, @NotNull CourseDto courseDto, @NotNull String role);
+    boolean isEnrolledToCourse(@NotNull UserDto userDto, @NotNull CourseDto courseDto);
 
-    void unenrollFromCourse(@NotNull Long userId, @NotNull CourseDto courseDto, @NotNull String role);
+    void enrollToCourse(@NotNull UserDto userDto, @NotNull CourseDto courseDto);
 
+    void unenrollFromCourse(@NotNull UserDto userDto, @NotNull CourseDto courseDto);
+
+    boolean isAssignedToGroup(@NotNull Long id, @NotNull GroupDto groupDto);
+
+    void assignToGroup(@NotNull Long id, @NotNull GroupDto groupDto);
+
+    void unassignFromGroup(@NotNull Long id, @NotNull GroupDto groupDto);
 }

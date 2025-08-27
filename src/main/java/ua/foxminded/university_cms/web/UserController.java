@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.foxminded.university_cms.repository.Role;
+import ua.foxminded.university_cms.service.impl.CourseService;
 import ua.foxminded.university_cms.service.impl.UserService;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
@@ -20,17 +21,17 @@ public class UserController {
 
     private static final String REDIRECT = "redirect:/users";
     private final UserService userService;
+    private final CourseService courseService;
 
 
     @Autowired
-    public UserController(UserService userService) {
+    public UserController(UserService userService, CourseService courseService) {
         this.userService = userService;
+        this.courseService = courseService;
     }
 
-    /**
-     * Display all users from unified users table, split by role for existing template
-     */
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public String listAllUsers(Model model) {
 
         List<UserDto> users = userService.findAll();
@@ -42,6 +43,7 @@ public class UserController {
     }
 
     @GetMapping("/students")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String listAllStudents(Model model) {
         List<UserDto> users = userService.findAllByRole("STUDENT");
         model.addAttribute("users", users);
@@ -49,6 +51,7 @@ public class UserController {
     }
 
     @GetMapping("/teachers")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String listAllTeachers(Model model) {
         List<UserDto> users = userService.findAllByRole("TEACHER");
         model.addAttribute("users", users);
@@ -56,28 +59,28 @@ public class UserController {
     }
 
     @GetMapping("/new")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String showCreateForm(Model model) {
         model.addAttribute("user", UserDto.builder().build());
         return "user/form";
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String addUser(@ModelAttribute("user") UserDto userDto) {
         userService.create(userDto);
         return REDIRECT;
     }
 
     @GetMapping("/{id}/edit")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String showEditForm(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
         return "user/form";
     }
 
     @PostMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String updateUser(@PathVariable Long id, @ModelAttribute("user") UserDto userDto) {
         if (!Objects.equals(userDto.id(), id)) {
             throw new IllegalArgumentException("Invalid ID provided");
@@ -87,7 +90,7 @@ public class UserController {
     }
 
     @PostMapping("/{id}/delete")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String delete(@PathVariable Long id) {
         userService.remove(id);
         return REDIRECT;
@@ -103,7 +106,6 @@ public class UserController {
         return "user/users";
     }
 
-
     @PostMapping("/changeRole")
     @PreAuthorize("hasRole('ADMIN')")
     public String changeUserRole(@RequestParam("userId") Long id,
@@ -117,7 +119,14 @@ public class UserController {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Failed to change user role: " + e.getMessage());
         }
-
         return REDIRECT;
+    }
+
+    @GetMapping("/{id}/courses")
+    @PreAuthorize("#id == principal.id")
+    public String showUserCourses(@PathVariable Long id, Model model) {
+        model.addAttribute("courses", courseService.getCoursesByUser(id));
+        model.addAttribute("user", userService.findById(id));
+        return "course/list";
     }
 }

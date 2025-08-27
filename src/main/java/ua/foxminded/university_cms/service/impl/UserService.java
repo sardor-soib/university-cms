@@ -10,36 +10,34 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.UserRepository;
+import ua.foxminded.university_cms.repository.entity.Course;
+import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.repository.entity.User;
-import ua.foxminded.university_cms.service.EnrollmentManager;
 import ua.foxminded.university_cms.service.UserManager;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
-import ua.foxminded.university_cms.service.mapper.CourseMapper;
 import ua.foxminded.university_cms.service.mapper.UserMapper;
-import ua.foxminded.university_cms.web.dto.CourseDto;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
-public class UserService implements UserManager, EnrollmentManager {
+public class UserService implements UserManager {
 
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-    private final CourseMapper courseMapper;
 
     @PersistenceContext
     private EntityManager entityManager;
 
 
     @Autowired
-    public UserService(UserRepository userRepository, UserMapper userMapper, CourseMapper courseMapper) {
+    public UserService(UserRepository userRepository, UserMapper userMapper) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
-        this.courseMapper = courseMapper;
     }
 
     @Override
@@ -49,6 +47,7 @@ public class UserService implements UserManager, EnrollmentManager {
         return userMapper.toDto(userRepository.save(user));
     }
 
+    @Override
     public List<UserDto> findAll() {
         logger.info("Fetching all users from repository");
         List<User> users = userRepository.findAll();
@@ -56,8 +55,9 @@ public class UserService implements UserManager, EnrollmentManager {
         return userMapper.toDtoList(users);
     }
 
+    @Override
     public List<UserDto> findAllByRole(@NotNull String role) {
-        logger.info("Fetching all users from repository");
+        logger.info("Fetching all users from repository for role {}", role);
         List<User> users = userRepository.findAllByRole(Role.valueOf(role));
         logger.info("Found {} {}s in the database", users.size(), role);
         return userMapper.toDtoList(users);
@@ -83,32 +83,30 @@ public class UserService implements UserManager, EnrollmentManager {
         userRepository.deleteById(id);
     }
 
+    @Override
     public UserDto findById(@NotNull Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User with ID %d not found".formatted(id)));
         return userMapper.toDto(user);
     }
 
+    @Override
     public UserDto findByAlias(@NotNull String alias) {
         Optional<User> user = userRepository.findByAlias(alias);
         return user.map(userMapper::toDto).orElse(null);
     }
 
+    @Override
     public List<UserDto> findByKeyFieldsContaining(@NotNull String query) {
         List<User> users = userRepository.findByKeyFieldsContainingIgnoreCase(query);
         return userMapper.toDtoList(users);
     }
 
-
+    @Override
     @Transactional
     public void changeRole(@NotNull Long id, @NotNull String role) {
         logger.info("Changing role of user with id {} to {}", id, role);
         userRepository.changeRole(id, Role.valueOf(role));
-    }
-
-    public boolean isEnrollable(@NotNull String role) {
-        logger.info("Checking if user with role {} is enrollable", role);
-        return userRepository.isEnrollable(Role.valueOf(role));
     }
 
     public boolean isExist(@NotNull Long id) {
@@ -116,23 +114,28 @@ public class UserService implements UserManager, EnrollmentManager {
         return userRepository.existsById(id);
     }
 
-    public boolean isEnrolledToCourse(@NotNull Long id, @NotNull CourseDto courseDto, @NotNull String role) {
-        logger.info("Checking if user {} is enrolled to course {}", id, courseDto.id());
-        return userRepository.isEnrolled(id, courseMapper.toEntity(courseDto));
-    }
+    @Transactional
+    public void updateEnrollments(Long userId, Long groupId, Set<Long> courseIds) {
+        logger.info("Updating enrollments for user ID: {}, Group ID: {}, Course IDs: {}", userId, groupId, courseIds);
 
-    @Override
-    public void enrollToCourse(@NotNull Long id, @NotNull CourseDto courseDto, @NotNull String role) {
-        if (isEnrollable(role) || isEnrolledToCourse(id, courseDto, role) || !isExist(id)) {
-            logger.info("User {} can't be enrolled to course {}", id, courseDto.id());
-            throw new IllegalArgumentException("User %d is not enrollable or already enrolled to course %d".formatted(id, courseDto.id()));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User with ID %d not found".formatted(userId)));
+
+        // Handle group assignment
+        if (groupId != null) {
+            Group group = entityManager.getReference(Group.class, groupId);
+            user.setGroup(group);
+        } else {
+            user.setGroup(null);
         }
-        userRepository.enrollToCourse(id, courseMapper.toEntity(courseDto));
-    }
 
-    @Override
-    public void unenrollFromCourse(@NotNull Long id, @NotNull CourseDto courseDto, @NotNull String role) {
-        logger.info("Unenrolling user {} from course {}", id, courseDto.id());
-        userRepository.unenrollFromCourse(id, courseMapper.toEntity(courseDto));
+        // Handle course enrollments
+        user.getCourses().clear();
+        if (courseIds != null) {
+            for (Long courseId : courseIds) {
+                Course course = entityManager.getReference(Course.class, courseId);
+                user.getCourses().add(course);
+            }
+        }
     }
 }

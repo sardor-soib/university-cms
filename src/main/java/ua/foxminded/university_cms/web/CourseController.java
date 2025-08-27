@@ -22,7 +22,6 @@ public class CourseController {
         this.courseService = courseService;
     }
 
-
     @GetMapping
     public String listAllCourses(Model model) {
         model.addAttribute("courses", courseService.findAll());

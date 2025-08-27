@@ -10,20 +10,28 @@
         </div>
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                <!-- Users link -->
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
                     <a class="nav-link" th:href="@{/users}">Users</a>
                 </li>
-                <li class="nav-item" sec:authorize="hasRole('STAFF')">
-                    <a class="nav-link" th:href="@{/users/students}">Students</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('STAFF')">
-                    <a class="nav-link" th:href="@{/users/teachers}">Teachers</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/courses}">Courses</a></li>
-                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                <!-- Groups link -->
+                <li class="nav-item">
                     <a class="nav-link" th:href="@{/groups}">Groups</a>
                 </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/schedules}">Schedules</a></li>
+                <!-- Courses link -->
+                <li class="nav-item" sec:authorize="hasAnyRole('STUDENT','TEACHER')">
+                    <a class="nav-link" th:href="@{/users/{id}/courses(id=${user.id})}">Courses</a>
+                </li>
+                <li class="nav-item" sec:authorize="!hasAnyRole('STUDENT','TEACHER')">
+                    <a class="nav-link" th:href="@{/courses}">Courses</a>
+                </li>
+                <!-- Schedules link -->
+                <li class="nav-item" sec:authorize="hasAnyRole('STUDENT','TEACHER')">
+                    <a class="nav-link" th:href="@{/users/{id}/schedules(id=${user.id})}">Schedules</a>
+                </li>
+                <li class="nav-item" sec:authorize="!hasAnyRole('STUDENT','TEACHER')">
+                    <a class="nav-link" th:href="@{/schedules}">Schedules</a>
+                </li>
             </ul>
             <div class="navbar-nav ms-auto d-flex align-items-center">
 

@@ -10,7 +10,7 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>
-            <a class="text-decoration-none text-dark" th:href="@{/courses}">Users</a>
+            <a class="text-decoration-none text-dark" th:href="@{/users}">Users</a>
         </h1>
 
         <div class="d-flex gap-2">
@@ -75,10 +75,14 @@
                     <td>
                         <span class="badge bg-info" th:text="${user.role}">STUDENT</span>
                     </td>
-                    <td>
+                    <td class="d-flex gap-2">
+                        <!-- Enroll -->
+                        <button class="btn btn-info btn-sm"
+                                th:onclick="'window.location.href=\'' + @{/enrollments/{id}(id=${user.id})} + '\''">
+                            Enroll
+                        </button>
                         <!-- Edit -->
                         <button class="btn btn-edit btn-sm"
-                                th:attr="data-id=${user.id},data-name=${user.fullName},data-email=${user.email},data-alias=${user.alias}"
                                 th:onclick="'window.location.href=\'' + @{/users/{id}/edit(id=${user.id})} + '\''">
                             Edit
                         </button>

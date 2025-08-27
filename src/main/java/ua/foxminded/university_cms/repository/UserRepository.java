@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ua.foxminded.university_cms.repository.entity.Course;
+import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.repository.entity.User;
 
 import java.util.List;
@@ -36,8 +37,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("UPDATE User u SET u.role = :role WHERE u.id = :id")
     void changeRole(@Param("id") Long id, @Param("role") Role role);
 
-    default boolean isEnrollable(Role role) {
-        return role.equals(Role.STUDENT) || role.equals(Role.TEACHER);
+    default boolean isEnrollable(User user) {
+        return user.getRole().equals(Role.STUDENT) || (user.getRole().equals(Role.TEACHER) && user.getCourses().size() < 3);
     }
 
     default boolean isEnrolled(Long id, Course course) {
@@ -56,4 +57,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
         user.ifPresent(value -> value.getCourses().remove(course));
     }
 
+    default boolean isAssignedToGroup(Long id) {
+        return findById(id).map(value -> value.getGroup() != null).orElse(false);
+    }
+
+    default void assignToGroup(Long id, Group group) {
+        findById(id).ifPresent(entity -> entity.setGroup(group));
+    }
+
+    default void unassignFromGroup(Long id, Group group) {
+        findById(id).ifPresent(entity -> entity.setGroup(null));
+    }
 }

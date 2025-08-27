@@ -20,4 +20,6 @@ public interface CourseManager {
     CourseDto update(@NotNull Long id, @NotNull CourseDto courseDto);
 
     void remove(@NotNull Long id);
+
+    List<CourseDto> getCoursesByUser(Long userId);
 }
