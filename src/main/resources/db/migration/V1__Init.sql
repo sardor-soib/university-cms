@@ -8,9 +8,7 @@ SET search_path TO university_cms;
 CREATE TABLE IF NOT EXISTS schedules (
     schedule_id BIGSERIAL PRIMARY KEY,
     owner_id BIGINT,
-    month INT NOT NULL,
-    day_of_month INT NOT NULL,
-    day_of_week VARCHAR(10) NOT NULL
+    local_date DATE NOT NULL
 );
 
 -- Courses table

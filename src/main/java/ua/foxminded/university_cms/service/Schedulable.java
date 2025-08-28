@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface Schedulable {
 
-    ScheduleDto findDailySchedule(@NotNull Long ownerId, @NotNull Integer dayOfMonth);
+    ScheduleDto findScheduleForDay(@NotNull Long ownerId, @NotNull String localDate);
 
-    List<ScheduleDto> findMonthlySchedule(@NotNull Long ownerId, @NotNull Integer month);
+    List<ScheduleDto> findScheduleForMonth(@NotNull Long ownerId, @NotNull String startDate, @NotNull String endDate);
 }

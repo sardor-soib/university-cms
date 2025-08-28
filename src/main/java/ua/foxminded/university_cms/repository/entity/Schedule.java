@@ -2,8 +2,7 @@ package ua.foxminded.university_cms.repository.entity;
 
 import jakarta.persistence.*;
 
-import java.time.DayOfWeek;
-import java.time.Month;
+import java.time.LocalDate;
 import java.util.List;
 
 @Entity
@@ -16,17 +15,11 @@ public class Schedule {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "owner_id", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = true)
     private User owner;
 
-    @Column(name = "month", nullable = false)
-    private Month month;
-
-    @Column(name = "day_of_month", nullable = false)
-    private Integer dayOfMonth;
-
-    @Column(name = "day_of_week", nullable = false)
-    private DayOfWeek dayOfWeek;
+    @Column(name = "local_date", nullable = false)
+    private LocalDate localDate;
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     // foreign key in timeslots table
@@ -36,12 +29,10 @@ public class Schedule {
 
     }
 
-    public Schedule(Long id, User owner, Month month, Integer dayOfMonth, DayOfWeek dayOfWeek, List<TimeSlot> timeSlots) {
+    public Schedule(Long id, User owner, LocalDate localDate, List<TimeSlot> timeSlots) {
         this.id = id;
         this.owner = owner;
-        this.month = month;
-        this.dayOfMonth = dayOfMonth;
-        this.dayOfWeek = dayOfWeek;
+        this.localDate = localDate;
         this.timeSlots = timeSlots;
     }
 
@@ -61,20 +52,12 @@ public class Schedule {
         this.owner = owner;
     }
 
-    public Integer getDayOfMonth() {
-        return dayOfMonth;
+    public LocalDate getLocalDate() {
+        return localDate;
     }
 
-    public void setDayOfMonth(Integer dayOfMonth) {
-        this.dayOfMonth = dayOfMonth;
-    }
-
-    public String getDayOfWeek() {
-        return dayOfWeek.toString();
-    }
-
-    public void setDayOfWeek(DayOfWeek dayOfWeek) {
-        this.dayOfWeek = dayOfWeek;
+    public void setLocalDate(LocalDate localDate) {
+        this.localDate = localDate;
     }
 
     public List<TimeSlot> getTimeSlots() {
@@ -83,13 +66,5 @@ public class Schedule {
 
     public void setTimeSlots(List<TimeSlot> timeSlots) {
         this.timeSlots = timeSlots;
-    }
-
-    public Month getMonth() {
-        return month;
-    }
-
-    public void setMonth(Month month) {
-        this.month = month;
     }
 }
