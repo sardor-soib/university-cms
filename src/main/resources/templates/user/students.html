@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html layout:decorate="~{fragments/layout(title='Students')}"
+<html lang="en" layout:decorate="~{fragments/layout(title='Students')}"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       xmlns:th="http://www.thymeleaf.org">
 
@@ -86,10 +86,11 @@
                     <td>
                         <span class="badge bg-info" th:text="${user.role}">STUDENT</span>
                     </td>
-                    <td class="d-flex gap-2">
+                    <td class="d-flex gap-2 justify-content-end">
                         <!-- Enroll -->
                         <button class="btn btn-info btn-sm"
-                                th:onclick="'window.location.href=\'' + @{/enrollments/{id}(id=${user.id})} + '\''">
+                                onclick="window.location.href=this.getAttribute('data-url')"
+                                th:data-url="@{/enrollments/{id}(id=${user.id}, from='users/students')}">
                             Enroll
                         </button>
                     </td>

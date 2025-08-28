@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -11,12 +12,12 @@ import ua.foxminded.university_cms.repository.*;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.repository.entity.User;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Component
 @EnableTransactionManagement
 @Order(1)
+@Profile("!test")
 public class TestDataLoader implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(TestDataLoader.class);

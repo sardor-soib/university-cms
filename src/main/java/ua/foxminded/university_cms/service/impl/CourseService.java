@@ -10,9 +10,11 @@ import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.service.CourseManager;
 import ua.foxminded.university_cms.service.exception.ResourceAlreadyExistsException;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
+import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.CourseMapper;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,10 +55,14 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public List<CourseDto> findByName(@NotNull String name) {
-        logger.info("Finding courses by name containing: {}", name);
-        Optional<List<Course>> courses = courseRepository.findByNameContainingIgnoreCase(name);
-        return courses.map(courseMapper::toDtoList).orElseGet(List::of);
+    public List<CourseDto> findByName(@NotNull String name) throws ServiceException {
+        try {
+            logger.info("Finding courses by name containing: {}", name);
+            Optional<List<Course>> courses = courseRepository.findByNameContainingIgnoreCase(name);
+            return courses.map(courseMapper::toDtoList).orElseGet(List::of);
+        } catch (SQLException e) {
+            throw new ServiceException("Error occurred while accessing the database", e);
+        }
     }
 
     @Override

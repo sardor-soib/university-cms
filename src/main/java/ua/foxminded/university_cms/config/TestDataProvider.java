@@ -6,10 +6,8 @@ import ua.foxminded.university_cms.repository.Activity;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.*;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.Month;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

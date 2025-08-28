@@ -1,5 +1,6 @@
 package ua.foxminded.university_cms.web;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -31,25 +32,28 @@ public class EnrollmentController {
     }
 
     @GetMapping("/{userId}")
-    public String showEnrollmentForm(@PathVariable Long userId, Model model) {
+    public String showEnrollmentForm(@PathVariable Long userId, @RequestParam(name = "from", required = false, defaultValue = "users") String from, Model model) {
         UserDto user = userService.findById(userId);
         model.addAttribute("user", user);
         model.addAttribute("allCourses", courseManager.findAll());
         if ("STUDENT".equals(user.role())) {
             model.addAttribute("allGroups", groupManager.findAll());
         }
+        model.addAttribute("from", from);
         return "user/enrollment";
     }
 
+    @Transactional
     @PostMapping("/{userId}")
     public String processEnrollment(@PathVariable Long userId,
                                     @RequestParam(name = "groupId", required = false) Long groupId,
                                     @RequestParam(name = "courseIds", required = false) Set<Long> courseIds,
+                                    @RequestParam(name = "from", required = false, defaultValue = "users") String from,
                                     RedirectAttributes redirectAttributes) {
         Set<Long> coursesToEnroll = (courseIds == null) ? Collections.emptySet() : courseIds;
         userService.updateEnrollments(userId, groupId, coursesToEnroll);
         redirectAttributes.addFlashAttribute("successMessage", "Enrollments updated successfully!");
 
-        return "redirect:/users";
+        return "redirect:/" + from;
     }
 }

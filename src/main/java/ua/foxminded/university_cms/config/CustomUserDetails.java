@@ -1,4 +1,4 @@
-package ua.foxminded.university_cms.service;
+package ua.foxminded.university_cms.config;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html layout:decorate="~{fragments/layout(title='Teachers')}"
+<html lang="en" layout:decorate="~{fragments/layout(title='Teachers')}"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       xmlns:th="http://www.thymeleaf.org">
 
@@ -55,6 +55,7 @@
                     <th>Alias</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -70,7 +71,8 @@
                     <td>
                         <!-- Enroll -->
                         <button class="btn btn-info btn-sm"
-                                th:onclick="'window.location.href=\'' + @{/enrollments/{id}(id=${user.id})} + '\''">
+                                onclick="window.location.href=this.getAttribute('data-url')"
+                                th:data-url="@{/enrollments/{id}(id=${user.id}, from='users/teachers')}">
                             Enroll
                         </button>
                     </td>
@@ -78,7 +80,6 @@
                 </tbody>
             </table>
         </div>
-    </div>
     </div>
 </main>
 </body>

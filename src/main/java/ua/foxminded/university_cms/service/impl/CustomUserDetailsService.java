@@ -8,7 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import ua.foxminded.university_cms.service.CustomUserDetails;
+import ua.foxminded.university_cms.config.CustomUserDetails;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
 import java.util.Collections;

@@ -13,7 +13,7 @@ import java.util.Optional;
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
     @Query("SELECT c FROM Course c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) OR LOWER(c.description) LIKE LOWER(CONCAT('%', :name, '%'))")
-    Optional<List<Course>> findByNameContainingIgnoreCase(@Param("name") String name);
+    Optional<List<Course>> findByNameContainingIgnoreCase(@Param("name") String name) throws java.sql.SQLException;
 
     List<Course> findByUsers_Id(Long userId);
 

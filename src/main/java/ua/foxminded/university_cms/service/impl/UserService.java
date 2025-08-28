@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.UserRepository;
 import ua.foxminded.university_cms.repository.entity.Course;
@@ -15,9 +14,11 @@ import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.repository.entity.User;
 import ua.foxminded.university_cms.service.UserManager;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
+import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.UserMapper;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -85,6 +86,7 @@ public class UserService implements UserManager {
 
     @Override
     public UserDto findById(@NotNull Long id) {
+        logger.info("Finding user by id {}", id);
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User with ID %d not found".formatted(id)));
         return userMapper.toDto(user);
@@ -92,14 +94,21 @@ public class UserService implements UserManager {
 
     @Override
     public UserDto findByAlias(@NotNull String alias) {
+        logger.info("Finding user by alias {}", alias);
         Optional<User> user = userRepository.findByAlias(alias);
         return user.map(userMapper::toDto).orElse(null);
     }
 
     @Override
-    public List<UserDto> findByKeyFieldsContaining(@NotNull String query) {
-        List<User> users = userRepository.findByKeyFieldsContainingIgnoreCase(query);
-        return userMapper.toDtoList(users);
+    public List<UserDto> findByKeyFieldsContaining(@NotNull String query) throws ServiceException {
+        try {
+            logger.info("Finding users by key fields containing: {}", query);
+            List<User> users = userRepository.findByKeyFieldsContainingIgnoreCase(query);
+            return userMapper.toDtoList(users);
+        } catch (SQLException e) {
+            throw new ServiceException("Error finding users by key fields containing: " + query, e);
+        }
+
     }
 
     @Override
@@ -111,10 +120,13 @@ public class UserService implements UserManager {
 
 
     @Override
-    @Transactional
-    public void changeRole(@NotNull Long id, @NotNull String role) {
-        logger.info("Changing role of user with id {} to {}", id, role);
-        userRepository.changeRole(id, Role.valueOf(role));
+    public void changeRole(@NotNull Long id, @NotNull String role) throws ServiceException {
+        try {
+            logger.info("Changing role of user with id {} to {}", id, role);
+            userRepository.changeRole(id, Role.valueOf(role));
+        } catch (SQLException e) {
+            throw new ServiceException("Error changing role of user with id " + id + " to " + role, e);
+        }
     }
 
     public boolean isExist(@NotNull Long id) {
@@ -122,7 +134,6 @@ public class UserService implements UserManager {
         return userRepository.existsById(id);
     }
 
-    @Transactional
     public void updateEnrollments(Long userId, Long groupId, Set<Long> courseIds) {
         logger.info("Updating enrollments for user ID: {}, Group ID: {}, Course IDs: {}", userId, groupId, courseIds);
 

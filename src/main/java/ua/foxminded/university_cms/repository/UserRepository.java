@@ -29,7 +29,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                OR LOWER(u.email)    LIKE LOWER(CONCAT(:query, '%'))
                OR LOWER(u.alias)    LIKE LOWER(CONCAT(:query, '%'))
             """)
-    List<User> findByKeyFieldsContainingIgnoreCase(String query);
+    List<User> findByKeyFieldsContainingIgnoreCase(String query) throws java.sql.SQLException;
 
     List<User> findAllByRole(Role role);
 
@@ -37,7 +37,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE User u SET u.role = :role WHERE u.id = :id")
-    void changeRole(@Param("id") Long id, @Param("role") Role role);
+    void changeRole(@Param("id") Long id, @Param("role") Role role) throws java.sql.SQLException;
 
     default boolean isEnrollable(User user) {
         return user.getRole().equals(Role.STUDENT) || (user.getRole().equals(Role.TEACHER) && user.getCourses().size() < 3);
