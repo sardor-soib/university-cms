@@ -40,7 +40,7 @@ class ScheduleControllerTest {
 
         mockMvc.perform(get("/schedules"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("schedule/Schedules"))
+                .andExpect(view().name("schedule/list"))
                 .andExpect(model().attributeExists("schedules"));
     }
 }

@@ -20,7 +20,7 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     @Query("SELECT s FROM Schedule s " +
             "WHERE s.owner.id = :userId " +
             "AND s.localDate = :date")
-    Optional<Schedule> findByOwnerAndDate(@Param("userId") Long userId, @Param("date") LocalDate date);
+    Optional<Schedule> findByOwnerAndDate(@Param("userId") Long userId, @Param("date") LocalDate date) throws java.sql.SQLException;
 
     @Query("SELECT s FROM Schedule s " +
             "WHERE s.owner.id = :userId " +
@@ -29,5 +29,5 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             @Param("userId") Long userId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
-    );
+    ) throws java.sql.SQLException;
 }
