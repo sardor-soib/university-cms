@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.util.List;
 
 @Entity
-@Table(name = "groups", schema = "university_cms")
+@Table(name = "groups")
 public class Group {
 
     @Id

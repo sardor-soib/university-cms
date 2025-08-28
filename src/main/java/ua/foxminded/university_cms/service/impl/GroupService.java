@@ -10,9 +10,11 @@ import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.service.GroupManager;
 import ua.foxminded.university_cms.service.exception.ResourceAlreadyExistsException;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
+import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.GroupMapper;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,11 +63,14 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public List<GroupDto> findByStudentCount(@NotNull Integer count) {
-        logger.info("Finding groups by student count {}", count);
-        Optional<List<Group>> groups = groupRepository.findByUserCount(count);
-        return groups.map(groupMapper::toDtoList)
-                .orElseGet(List::of);
+    public List<GroupDto> findByStudentCount(@NotNull Integer count) throws SQLException {
+        try {
+            logger.info("Finding groups by student count {}", count);
+            List<Group> groups = groupRepository.findByUserCount(count);
+            return groupMapper.toDtoList(groups);
+        } catch (SQLException e) {
+            throw new ServiceException("Error occurred while accessing the database", e);
+        }
     }
 
     @Override

@@ -1,47 +1,44 @@
 package ua.foxminded.university_cms.repository;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.test.context.ActiveProfiles;
 import ua.foxminded.university_cms.repository.entity.Group;
 
+import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
 
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@ExtendWith(MockitoExtension.class)
+@DataJpaTest
+@ActiveProfiles("test")
 class GroupRepositoryTest {
 
-    @Mock
+    @Autowired
     private GroupRepository groupRepository;
 
-    @Test
-    void findByStudentCount_shouldCallRepositoryWithCorrectParameter() {
-        Group group = new Group(1L, "Group1");
-        when(groupRepository.findByUserCount(2)).thenReturn(Optional.of(List.of(group)));
-
-        groupRepository.findByUserCount(2);
-
-        verify(groupRepository).findByUserCount(2);
-    }
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
-    void addStudentToGroup_shouldCallRepositoryWithCorrectParameters() {
-        doNothing().when(groupRepository).addUserToGroup(1L, 2L);
+    void findByUserCount_shouldReturnGroupsWithCorrectUserCount() throws SQLException {
+        // Data from R__Insert_test_data.sql:
+        // Group 1 (GX-01) has 1 student (User One)
+        // Group 2 (GY-02) has 2 students (User Two, User Three)
+        // Group 3 (GZ-03) has 0 students
 
-        groupRepository.addUserToGroup(1L, 2L);
+        List<Group> foundGroups = groupRepository.findByUserCount(0);
+        assertThat(foundGroups).hasSize(1);
+        assertThat(foundGroups.get(0).getName()).isEqualTo("GZ-03");
 
-        verify(groupRepository).addUserToGroup(1L, 2L);
-    }
+        foundGroups = groupRepository.findByUserCount(1);
+        assertThat(foundGroups).hasSize(1);
+        assertThat(foundGroups.get(0).getName()).isEqualTo("GX-01");
 
-    @Test
-    void removeStudentFromGroup_shouldCallRepositoryWithCorrectParameters() {
-        doNothing().when(groupRepository).removeUsersFromGroup(1L, 2L);
-
-        groupRepository.removeUsersFromGroup(1L, 2L);
-
-        verify(groupRepository).removeUsersFromGroup(1L, 2L);
+        foundGroups = groupRepository.findByUserCount(2);
+        assertThat(foundGroups).hasSize(1);
+        assertThat(foundGroups.get(0).getName()).isEqualTo("GY-02");
     }
 }
