@@ -2,6 +2,9 @@ package ua.foxminded.university_cms.repository.entity;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "courses")
 public class Course {
@@ -16,6 +19,9 @@ public class Course {
 
     @Column(name = "course_description")
     private String description;
+
+    @ManyToMany(mappedBy = "courses")
+    private Set<User> users = new HashSet<>();
 
 
     public Course() {
@@ -49,5 +55,13 @@ public class Course {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Set<User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(Set<User> users) {
+        this.users = users;
     }
 }

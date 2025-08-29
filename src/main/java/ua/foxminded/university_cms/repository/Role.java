@@ -17,8 +17,8 @@ public enum Role {
     }
 
     public static Role getRandomRole() {
-        String[] roles = {"ADMIN", "STUDENT", "TEACHER"};
-        return Role.valueOf(roles[random.nextInt(3)]);
+        String[] roles = {"ADMIN", "STUDENT", "TEACHER", "STAFF"};
+        return Role.valueOf(roles[random.nextInt(4)]);
     }
 
     public String getName() {

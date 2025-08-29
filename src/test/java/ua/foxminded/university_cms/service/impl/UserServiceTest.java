@@ -21,8 +21,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -111,18 +111,5 @@ class UserServiceTest {
         when(userRepository.findById(404L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> userService.findById(404L))
                 .isInstanceOf(ResourceNotFoundException.class);
-    }
-
-    @Test
-    void enrollToCourse_shouldThrowIfUserNotEnrollableOrAlreadyEnrolledOrNotExist() {
-        // isEnrollable returns false, isEnrolledToCourse returns true, isExist returns false
-        when(userRepository.isEnrollable(Role.STUDENT)).thenReturn(false);
-        when(courseMapper.toEntity(testCourseDto)).thenReturn(null);
-        // Stubs isEnrolledToCourse and isExist with false for testing branch
-        doReturn(false).when(userRepository).isEnrolled(anyLong(), any());
-        doReturn(false).when(userRepository).existsById(anyLong());
-        assertThatThrownBy(() -> userService.enrollToCourse(999L, testCourseDto, "STUDENT"))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("not enrollable");
     }
 }

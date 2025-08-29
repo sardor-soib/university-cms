@@ -39,7 +39,7 @@ class ScheduleServiceTest {
 
     @BeforeEach
     void setUp() {
-        testSchedule = new Schedule(1L, null, null, null, null, null);
+        testSchedule = new Schedule(1L, null, null, null);
         testScheduleDto = ScheduleDto.builder().id(1L).ownerId(100L).build();
     }
 

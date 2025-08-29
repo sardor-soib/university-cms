@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{fragments/layout(title='Students')}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<main class="container mt-4 content" layout:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark" th:href="@{/users/students}">Students</a>
+        </h1>
+
+        <div class="d-flex gap-2">
+            <!-- Search form -->
+            <form class="d-flex" method="get" th:action="@{/users/search}">
+                <div class="input-group">
+                    <input class="form-control" name="query" placeholder="Search users..."
+                           required th:value="${param.query}"
+                           type="text">
+                    <button class="btn btn-read" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Search results indicator -->
+        <div class="alert alert-info" th:if="${param.query}">
+            <span th:text="'Search results for: ' + ${param.query[0]}"></span>
+        </div>
+
+        <!-- Group Filter Form -->
+        <form class="d-flex" method="get" th:action="@{/users/students}">
+            <div class="input-group">
+                <select class="form-select" name="groupId" onchange="this.form.submit()">
+                    <option value="">-- Filter by Group --</option>
+                    <option th:each="group : ${allGroups}"
+                            th:selected="${selectedGroupId != null and selectedGroupId == group.id()}"
+                            th:text="${group.name()}"
+                            th:value="${group.id()}">
+                    </option>
+                </select>
+                <a class="btn btn-secondary" th:href="@{/users/students}">Clear Filter</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage}">
+        <span th:text="${successMessage}"></span>
+        <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+    </div>
+
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${errorMessage}">
+        <span th:text="${errorMessage}"></span>
+        <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Students</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Alias</th>
+                    <th>Email</th>
+                    <th>Year</th>
+                    <th>Major</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Students -->
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.fullName}"></td>
+                    <td th:text="${user.alias}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td th:text="${user.year}"></td>
+                    <td th:text="${user.major}"></td>
+                    <td>
+                        <span class="badge bg-info" th:text="${user.role}">STUDENT</span>
+                    </td>
+                    <td class="d-flex gap-2 justify-content-end">
+                        <!-- Enroll -->
+                        <button class="btn btn-info btn-sm"
+                                onclick="window.location.href=this.getAttribute('data-url')"
+                                th:data-url="@{/enrollments/{id}(id=${user.id}, from='users/students')}">
+                            Enroll
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -11,10 +11,12 @@ import ua.foxminded.university_cms.service.Schedulable;
 import ua.foxminded.university_cms.service.ScheduleManager;
 import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
+import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.ScheduleMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
-import java.time.Month;
+import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,17 +51,37 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public ScheduleDto findDailySchedule(@NotNull Long ownerId, @NotNull Integer dayOfMonth) {
-        logger.info("Getting schedule for owner {}", ownerId);
-        Optional<Schedule> schedule = scheduleRepository.findByOwnerIdAndDayOfMonth(ownerId, dayOfMonth);
-        return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
+    public List<ScheduleDto> findByOwnerId(@NotNull Long ownerId) {
+        logger.info("Getting schedules for owner {}", ownerId);
+        Optional<List<Schedule>> schedules = scheduleRepository.findByOwnerId(ownerId);
+        return schedules.map(scheduleMapper::toDtoList).orElseGet(List::of);
     }
 
     @Override
-    public List<ScheduleDto> findMonthlySchedule(@NotNull Long ownerId, @NotNull Integer month) {
-        logger.info("Getting monthly schedule for owner {}", ownerId);
-        Optional<List<Schedule>> schedules = scheduleRepository.findByOwnerIdAndMonth(ownerId, Month.of(month));
-        return schedules.map(scheduleMapper::toDtoList).orElseGet(List::of);
+    public ScheduleDto findScheduleForDay(@NotNull Long ownerId, @NotNull String localDate) throws ServiceException {
+        try {
+            logger.info("Getting schedule for owner {}, date {}", ownerId, localDate);
+            Optional<Schedule> schedule = scheduleRepository.findByOwnerAndDate(ownerId, LocalDate.parse(localDate));
+            return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
+        } catch (SQLException e) {
+            throw new ServiceException("Failed to fetch schedule for owner %d on date %s".formatted(ownerId, localDate), e);
+        }
+    }
+
+    @Override
+    public List<ScheduleDto> findScheduleForMonth(
+            @NotNull Long ownerId,
+            @NotNull String startDate,
+            @NotNull String endDate) throws ServiceException {
+        try {
+            logger.info("Getting monthly schedule for owner {}, between dates {} and {}", ownerId, startDate, endDate);
+            List<Schedule> schedules = scheduleRepository
+                    .findByOwnerAndMonth(ownerId, LocalDate.parse(startDate), LocalDate.parse(endDate));
+            return scheduleMapper.toDtoList(schedules);
+        } catch (SQLException e) {
+            throw new ServiceException("Failed to fetch monthly schedule for owner %d between dates %s and %s"
+                    .formatted(ownerId, startDate, endDate), e);
+        }
     }
 
     @Override

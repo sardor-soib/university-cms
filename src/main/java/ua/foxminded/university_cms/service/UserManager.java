@@ -3,7 +3,9 @@ package ua.foxminded.university_cms.service;
 import jakarta.validation.constraints.NotNull;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 
 public interface UserManager {
 
@@ -11,9 +13,11 @@ public interface UserManager {
 
     UserDto findById(@NotNull Long id);
 
+    List<UserDto> findAllByRole(@NotNull String role);
+
     UserDto findByAlias(@NotNull String alias);
 
-    UserDto findByEmail(@NotNull String email);
+    List<UserDto> findByKeyFieldsContaining(@NotNull String query) throws SQLException;
 
     List<UserDto> findAll();
 
@@ -21,5 +25,9 @@ public interface UserManager {
 
     void remove(@NotNull Long id);
 
-    void changeRole(@NotNull Long id, @NotNull String role);
+    List<UserDto> findByGroup(@NotNull Long groupId);
+
+    void changeRole(@NotNull Long id, @NotNull String role) throws SQLException;
+
+    void updateEnrollments(Long userId, Long groupId, Set<Long> courseIds);
 }

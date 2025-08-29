@@ -10,9 +10,11 @@ import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.service.GroupManager;
 import ua.foxminded.university_cms.service.exception.ResourceAlreadyExistsException;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
+import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.GroupMapper;
 import ua.foxminded.university_cms.web.dto.GroupDto;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,11 +63,14 @@ public class GroupService implements GroupManager {
     }
 
     @Override
-    public List<GroupDto> findByStudentCount(@NotNull Integer count) {
-        logger.info("Finding groups by student count {}", count);
-        Optional<List<Group>> groups = groupRepository.findByUserCount(count);
-        return groups.map(groupMapper::toDtoList)
-                .orElseGet(List::of);
+    public List<GroupDto> findByStudentCount(@NotNull Integer count) throws SQLException {
+        try {
+            logger.info("Finding groups by student count {}", count);
+            List<Group> groups = groupRepository.findByUserCount(count);
+            return groupMapper.toDtoList(groups);
+        } catch (SQLException e) {
+            throw new ServiceException("Error occurred while accessing the database", e);
+        }
     }
 
     @Override
@@ -91,17 +96,5 @@ public class GroupService implements GroupManager {
             throw new ResourceNotFoundException(String.format("Group with id: %d not found", id));
         }
         groupRepository.deleteById(id);
-    }
-
-    // Associates a student with a specific group for academic organization
-    void addStudentToGroup(@NotNull Long groupId, @NotNull Long studentId) {
-        logger.info("Adding student with ID {} to group with ID {}", studentId, groupId);
-        groupRepository.addUserToGroup(groupId, studentId);
-    }
-
-    // Removes the association between a student and a group
-    void removeStudentFromGroup(@NotNull Long groupId, @NotNull Long studentId) {
-        logger.info("Removing student with ID {} from group with ID {}", studentId, groupId);
-        groupRepository.removeUsersFromGroup(groupId, studentId);
     }
 }

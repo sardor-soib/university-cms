@@ -33,7 +33,7 @@ public class User {
 
     //Specific fields for Teacher and Student
 
-    @Column(name = "year")
+    @Column(name = "academic_year")
     private Integer year;
 
     @Column(name = "major")
@@ -81,10 +81,6 @@ public class User {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public String getFullName() {
         return fullName;
     }
@@ -103,6 +99,10 @@ public class User {
 
     public Role getRole() {
         return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 
     public Schedule getSchedule() {
@@ -139,10 +139,6 @@ public class User {
 
     public Set<Course> getCourses() {
         return courses;
-    }
-
-    public void setCourses(Set<Course> courses) {
-        this.courses = courses;
     }
 
     public void addCourse(Course course) {

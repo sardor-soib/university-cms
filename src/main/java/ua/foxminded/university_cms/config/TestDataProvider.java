@@ -6,9 +6,8 @@ import ua.foxminded.university_cms.repository.Activity;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.*;
 
-import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.Month;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -93,37 +92,37 @@ public class TestDataProvider {
     }
 
     static List<Schedule> getTestSchedules(List<User> users) {
-        logger.info("Generating test schedules data");
-        return java.util.stream.IntStream.range(0, Math.min(users.size() + users.size(), 20))
+        logger.info("Generating test schedules with timeslots");
+
+        return IntStream.range(0, Math.min(users.size() * 2, 20)) // up to 20
                 .mapToObj(i -> {
                     User owner = i < users.size() ? users.get(i) : users.get(i - users.size());
-                    return new Schedule(
+
+                    Schedule schedule = new Schedule(
                             null,
                             owner,
-                            Month.values()[random.nextInt(12)],
-                            random.nextInt(28) + 1,
-                            DayOfWeek.values()[random.nextInt(7)],
-                            null
+                            LocalDate.now(),
+                            new ArrayList<>()
                     );
-                })
-                .toList();
-    }
 
-    static List<TimeSlot> getTestTimeSlots(List<Schedule> schedules) {
-        logger.info("Generating test timeslots data");
-        return schedules.stream()
-                .flatMap(schedule -> IntStream.range(0, random.nextInt(3) + 1)
-                        .mapToObj(i -> {
-                            LocalTime startTime = LocalTime.of(8 + i * 2, 0);
-                            return new TimeSlot(
-                                    null,
-                                    startTime,
-                                    startTime.plusHours(2),
-                                    Activity.values()[random.nextInt(Activity.values().length)],
-                                    "Room " + (100 + random.nextInt(50)),
-                                    schedule
-                            );
-                        }))
+                    // Generate 5 timeslots for this schedule
+                    IntStream.range(0, 5).forEach(slotIndex -> {
+                        LocalTime startTime = LocalTime.of(8 + slotIndex * 2, 0);
+
+                        TimeSlot slot = new TimeSlot(
+                                null,
+                                startTime,
+                                startTime.plusHours(2),
+                                Activity.values()[random.nextInt(Activity.values().length)],
+                                "Room " + (100 + random.nextInt(50)),
+                                schedule // link back
+                        );
+
+                        schedule.getTimeSlots().add(slot);
+                    });
+
+                    return schedule;
+                })
                 .toList();
     }
 }

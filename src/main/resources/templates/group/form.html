@@ -1,17 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" layout:decorate="~{fragments/layout}"
+<html lang="en" layout:decorate="~{fragments/layout(title=${group.id != null ? 'Edit Group' : 'Add New Group'})}"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       xmlns:th="http://www.thymeleaf.org">
-
-<head>
-    <title>University-CMS Groups</title>
-</head>
 
 <body>
 <div class="container mt-5 content" layout:fragment="content">
     <div class="card shadow rounded-3">
         <div class="card-body">
-            <h2 class="mb-4 fw-bold" th:text="${group.id} != null ? 'Edit ' : 'Add New '">Group</h2>
+            <h2 class="mb-4 fw-bold" th:text="${group.id != null ? 'Edit Group' : 'Add New Group'}"></h2>
 
             <form method="post"
                   th:action="${group.id} != null ? @{/groups/{id}(id=${group.id})} : @{/groups}"

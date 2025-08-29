@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{fragments/layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+
+<body>
+<div class="container mt-5 content" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <div class="card-body">
+            <h2 class="mb-4 fw-bold">Manage Enrollments for <span th:text="${user.fullName()}">User</span></h2>
+
+            <!-- User Info -->
+            <div class="mb-4 p-3 bg-light rounded border">
+                <p class="mb-1"><strong>Alias:</strong> <span th:text="${user.alias()}"></span></p>
+                <p class="mb-0"><strong>Email:</strong> <span th:text="${user.email()}"></span></p>
+            </div>
+
+            <form method="post"
+                  th:action="@{/enrollments/{userId}(userId=${user.id})}">
+
+                <input name="from" th:value="${from}" type="hidden"/>
+
+                <!-- Group Enrollment (Students only) -->
+                <div class="mb-3" th:if="${user.role() == 'STUDENT'}">
+                    <label class="form-label fw-semibold" for="group">Assign to Group</label>
+                    <select class="form-select" id="group" name="groupId">
+                        <option value="">-- No Group --</option>
+                        <option th:each="group : ${allGroups}"
+                                th:selected="${user.groupId() != null and user.groupId() == group.id()}"
+                                th:text="${group.name()}"
+                                th:value="${group.id()}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Course Enrollment -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="courses">Assign to Courses</label>
+                    <select class="form-select" id="courses" multiple="multiple" name="courseIds" size="10">
+                        <option th:each="course : ${allCourses}"
+                                th:selected="${user.courses() != null and #sets.contains(user.courses(), course.id())}"
+                                th:text="${course.name()}"
+                                th:value="${course.id()}">
+                        </option>
+                    </select>
+                    <div class="form-text">Hold down Ctrl (Windows) or Command (Mac) to select multiple courses.</div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-secondary" th:href="@{${'/' + from}}">Cancel</a>
+                    <button class="btn btn-success" type="submit">Update Enrollments</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -7,38 +7,38 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.UserRepository;
+import ua.foxminded.university_cms.repository.entity.Course;
+import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.repository.entity.User;
-import ua.foxminded.university_cms.service.EnrollmentManager;
 import ua.foxminded.university_cms.service.UserManager;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
-import ua.foxminded.university_cms.service.mapper.CourseMapper;
+import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.UserMapper;
-import ua.foxminded.university_cms.web.dto.CourseDto;
 import ua.foxminded.university_cms.web.dto.UserDto;
 
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Service
-public class UserService implements UserManager, EnrollmentManager {
+public class UserService implements UserManager {
 
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-    private final CourseMapper courseMapper;
 
     @PersistenceContext
     private EntityManager entityManager;
 
 
     @Autowired
-    public UserService(UserRepository userRepository, UserMapper userMapper, CourseMapper courseMapper) {
+    public UserService(UserRepository userRepository, UserMapper userMapper) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
-        this.courseMapper = courseMapper;
     }
 
     @Override
@@ -48,10 +48,19 @@ public class UserService implements UserManager, EnrollmentManager {
         return userMapper.toDto(userRepository.save(user));
     }
 
+    @Override
     public List<UserDto> findAll() {
         logger.info("Fetching all users from repository");
         List<User> users = userRepository.findAll();
         logger.info("Found {} users in the database", users.size());
+        return userMapper.toDtoList(users);
+    }
+
+    @Override
+    public List<UserDto> findAllByRole(@NotNull String role) {
+        logger.info("Fetching all users from repository for role {}", role);
+        List<User> users = userRepository.findAllByRole(Role.valueOf(role));
+        logger.info("Found {} {}s in the database", users.size(), role);
         return userMapper.toDtoList(users);
     }
 
@@ -63,7 +72,6 @@ public class UserService implements UserManager, EnrollmentManager {
             throw new ResourceNotFoundException(String.format("User not found with id: %d", id));
         }
         User user = userMapper.toEntity(dto);
-        user.setId(id);
         return userMapper.toDto(userRepository.save(user));
     }
 
@@ -76,33 +84,49 @@ public class UserService implements UserManager, EnrollmentManager {
         userRepository.deleteById(id);
     }
 
+    @Override
     public UserDto findById(@NotNull Long id) {
+        logger.info("Finding user by id {}", id);
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User with ID %d not found".formatted(id)));
         return userMapper.toDto(user);
     }
 
+    @Override
     public UserDto findByAlias(@NotNull String alias) {
-        User user = userRepository.findByAlias(alias)
-                .orElseThrow(() -> new ResourceNotFoundException("User with alias '%s' not found".formatted(alias)));
-        return userMapper.toDto(user);
+        logger.info("Finding user by alias {}", alias);
+        Optional<User> user = userRepository.findByAlias(alias);
+        return user.map(userMapper::toDto).orElse(null);
     }
 
-    public UserDto findByEmail(@NotNull String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User with email '%s' not found".formatted(email)));
-        return userMapper.toDto(user);
+    @Override
+    public List<UserDto> findByKeyFieldsContaining(@NotNull String query) throws ServiceException {
+        try {
+            logger.info("Finding users by key fields containing: {}", query);
+            List<User> users = userRepository.findByKeyFieldsContainingIgnoreCase(query);
+            return userMapper.toDtoList(users);
+        } catch (SQLException e) {
+            throw new ServiceException("Error finding users by key fields containing: " + query, e);
+        }
+
     }
 
-    @Transactional
-    public void changeRole(@NotNull Long id, @NotNull String role) {
-        logger.info("Changing role of user with id {} to {}", id, role);
-        userRepository.changeRole(id, Role.valueOf(role));
+    @Override
+    public List<UserDto> findByGroup(@NotNull Long groupId) {
+        Group group = entityManager.getReference(Group.class, groupId);
+        List<User> users = userRepository.findByGroup(group);
+        return userMapper.toDtoList(users);
     }
 
-    public boolean isEnrollable(@NotNull String role) {
-        logger.info("Checking if user with role {} is enrollable", role);
-        return userRepository.isEnrollable(Role.valueOf(role));
+
+    @Override
+    public void changeRole(@NotNull Long id, @NotNull String role) throws ServiceException {
+        try {
+            logger.info("Changing role of user with id {} to {}", id, role);
+            userRepository.changeRole(id, Role.valueOf(role));
+        } catch (SQLException e) {
+            throw new ServiceException("Error changing role of user with id " + id + " to " + role, e);
+        }
     }
 
     public boolean isExist(@NotNull Long id) {
@@ -110,23 +134,27 @@ public class UserService implements UserManager, EnrollmentManager {
         return userRepository.existsById(id);
     }
 
-    public boolean isEnrolledToCourse(@NotNull Long id, @NotNull CourseDto courseDto, @NotNull String role) {
-        logger.info("Checking if user {} is enrolled to course {}", id, courseDto.id());
-        return userRepository.isEnrolled(id, courseMapper.toEntity(courseDto));
-    }
+    public void updateEnrollments(Long userId, Long groupId, Set<Long> courseIds) {
+        logger.info("Updating enrollments for user ID: {}, Group ID: {}, Course IDs: {}", userId, groupId, courseIds);
 
-    @Override
-    public void enrollToCourse(@NotNull Long id, @NotNull CourseDto courseDto, @NotNull String role) {
-        if (isEnrollable(role) || isEnrolledToCourse(id, courseDto, role) || !isExist(id)) {
-            logger.info("User {} can't be enrolled to course {}", id, courseDto.id());
-            throw new IllegalArgumentException("User %d is not enrollable or already enrolled to course %d".formatted(id, courseDto.id()));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User with ID %d not found".formatted(userId)));
+
+        // Handle group assignment
+        if (groupId != null) {
+            Group group = entityManager.getReference(Group.class, groupId);
+            user.setGroup(group);
+        } else {
+            user.setGroup(null);
         }
-        userRepository.enrollToCourse(id, courseMapper.toEntity(courseDto));
-    }
 
-    @Override
-    public void unenrollFromCourse(@NotNull Long id, @NotNull CourseDto courseDto, @NotNull String role) {
-        logger.info("Unenrolling user {} from course {}", id, courseDto.id());
-        userRepository.unenrollFromCourse(id, courseMapper.toEntity(courseDto));
+        // Handle course enrollments
+        user.getCourses().clear();
+        if (courseIds != null) {
+            for (Long courseId : courseIds) {
+                Course course = entityManager.getReference(Course.class, courseId);
+                user.getCourses().add(course);
+            }
+        }
     }
 }

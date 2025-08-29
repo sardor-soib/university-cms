@@ -1,14 +1,39 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Users')}">
-    <title>Users - University CMS</title>
-</head>
+<html lang="en" layout:decorate="~{fragments/layout(title='Users')}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:th="http://www.thymeleaf.org">
 
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container mt-4 content" layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark" th:href="@{/users}">Users</a>
+        </h1>
 
-<div class="container mt-4">
-    <h1>User Management</h1>
+        <div class="d-flex gap-2">
+            <!-- Search form -->
+            <form class="d-flex" method="get" th:action="@{/users/search}">
+                <div class="input-group">
+                    <input class="form-control" name="query" placeholder="Search users..."
+                           required th:value="${param.query}"
+                           type="text">
+                    <button class="btn btn-read" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Search results indicator -->
+        <div class="alert alert-info" th:if="${param.query}">
+            <span th:text="'Search results for: ' + ${param.query[0]}"></span>
+        </div>
+
+        <button class="btn btn-create"
+                onclick="window.location.href='/users/new'"
+                sec:authorize="hasRole('ADMIN')">
+            Add User
+        </button>
+    </div>
 
     <!-- Success/Error Messages -->
     <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage}">
@@ -20,7 +45,6 @@
         <span th:text="${errorMessage}"></span>
         <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
     </div>
-
 
     <!-- Users Table -->
     <div class="card">
@@ -49,61 +73,36 @@
                     <td>
                         <span class="badge bg-info" th:text="${user.role}">STUDENT</span>
                     </td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-primary"
-                                data-bs-target="#changeRoleModal"
-                                data-bs-toggle="modal"
-                                th:data-current-role="${user.role}"
-                                th:data-user-id="${user.id}"
-                                th:data-user-name="${user.fullName}"
-                                type="button">
-                            Change Role
+                    <td class="d-flex gap-2 justify-content-end">
+                        <!-- Enroll -->
+                        <button class="btn btn-info btn-sm"
+                                onclick="window.location.href=this.getAttribute('data-url')"
+                                th:data-url="@{/enrollments/{id}(id=${user.id}, from='users')}"
+                                th:if="${user.role == 'STUDENT' or user.role == 'TEACHER'}">
+                            Enroll
                         </button>
+                        <!-- Edit -->
+                        <button class="btn btn-edit btn-sm"
+                                onclick="window.location.href=this.getAttribute('data-url')"
+                                th:data-url="@{/users/{id}/edit(id=${user.id})}">
+                            Edit
+                        </button>
+                        <!-- Delete -->
+                        <form method="post"
+                              onsubmit="return window.confirm('Are you sure you want to delete this user?')"
+                              style="display: inline;"
+                              th:action="@{/users/{id}/delete(id=${user.id})}"
+                              th:if="${user.email != 'admin@example.com'}">
+                            <button class="btn btn-delete btn-sm" type="submit">
+                                Delete
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </div>
-</div>
-
-<!-- Role Change Modal -->
-<div aria-hidden="true" aria-labelledby="changeRoleModalLabel" class="modal fade" id="changeRoleModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="changeRoleModalLabel">Change User Role</h5>
-                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
-            </div>
-            <form id="changeRoleForm" method="post" th:action="@{/users/changeRole}">
-                <div class="modal-body">
-                    <input id="userId" name="userId" type="hidden">
-
-                    <div class="mb-3">
-                        <label class="form-label" for="newRole">Select New Role:</label>
-                        <select class="form-select" id="newRole" name="newRole" required>
-                            <option value="">Select new role...</option>
-                            <option value="ADMIN">ADMIN</option>
-                            <option value="TEACHER">TEACHER</option>
-                            <option value="STUDENT">STUDENT</option>
-                        </select>
-                    </div>
-
-                    <div class="alert alert-warning" role="alert">
-                        <strong>Warning:</strong> Changing a user's role will affect their permissions and access to
-                        system features.
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                    <button class="btn btn-primary" type="submit">Change Role</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<script src="/js/role-change.js"></script>
-
+</main>
 </body>
 </html>
