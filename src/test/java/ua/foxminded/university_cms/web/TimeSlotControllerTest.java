@@ -39,7 +39,6 @@ class TimeSlotControllerTest {
                         .endTime("11:30")
                         .activity("LECTURE")
                         .room("Room 101")
-                        .scheduleId(1L)
                         .build()
         );
 

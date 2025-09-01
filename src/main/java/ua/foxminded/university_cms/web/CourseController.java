@@ -32,7 +32,7 @@ public class CourseController {
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showCreateForm(Model model) {
         model.addAttribute("course", CourseDto.builder().build());
-        return "course/form";
+        return "course/form.html";
     }
 
     @PostMapping
@@ -46,7 +46,7 @@ public class CourseController {
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showEditForm(@PathVariable Long id, Model model) {
         model.addAttribute("course", courseService.findById(id));
-        return "course/form";
+        return "course/form.html";
     }
 
     @PostMapping("/{id}")

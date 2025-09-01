@@ -72,7 +72,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public String showCreateForm(Model model) {
         model.addAttribute("user", UserDto.builder().build());
-        return "user/form";
+        return "user/form.html";
     }
 
     @PostMapping
@@ -86,7 +86,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public String showEditForm(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
-        return "user/form";
+        return "user/form.html";
     }
 
     @PostMapping("/{id}")

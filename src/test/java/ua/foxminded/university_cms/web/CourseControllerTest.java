@@ -49,7 +49,7 @@ class CourseControllerTest {
     void shouldShowCreateForm() throws Exception {
         mockMvc.perform(get("/courses/new"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("course/form"))
+                .andExpect(view().name("course/form.html"))
                 .andExpect(model().attributeExists("course"));
     }
 
@@ -70,7 +70,7 @@ class CourseControllerTest {
 
         mockMvc.perform(get("/courses/1/edit"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("course/form"))
+                .andExpect(view().name("course/form.html"))
                 .andExpect(model().attributeExists("course"));
     }
 

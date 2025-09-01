@@ -18,7 +18,7 @@ public class GroupController {
 
     private static final String REDIRECT = "redirect:/groups"; //redirect after create/update/delete
     private static final String LIST = "group/list"; //groups list page
-    private static final String FORM = "group/form"; //form for update/delete
+    private static final String FORM = "group/form.html"; //form.html for update/delete
     private static final String GROUPS = "groups"; //attributeName
 
     private final GroupManager groupService;

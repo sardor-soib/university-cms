@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import ua.foxminded.university_cms.repository.Activity;
 
 import java.time.LocalTime;
+import java.util.List;
 
 @Entity
 @Table(name = "timeslots", schema = "university_cms")
@@ -26,21 +27,20 @@ public class TimeSlot {
     @Column(name = "room", nullable = false)
     private String room;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id")
-    private Schedule schedule;
+    @ManyToMany(mappedBy = "timeSlots")
+    private List<Schedule> schedules;
 
     public TimeSlot() {
     }
 
     public TimeSlot(Long id, LocalTime startTime, LocalTime endTime,
-                    Activity activity, String room, Schedule schedule) {
+                    Activity activity, String room, List<Schedule> schedules) {
         this.id = id;
         this.startTime = startTime;
         this.endTime = endTime;
         this.activity = activity;
         this.room = room;
-        this.schedule = schedule;
+        this.schedules = schedules;
     }
 
     public Long getId() {
@@ -83,11 +83,11 @@ public class TimeSlot {
         this.room = room;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
+    public List<Schedule> getSchedules() {
+        return schedules;
     }
 
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
+    public void addSchedule(Schedule schedule) {
+        this.schedules.add(schedule);
     }
 }

@@ -12,7 +12,6 @@ import ua.foxminded.university_cms.service.mapper.TimeSlotMapper;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class TimeSlotService implements TimeSlotManager {
@@ -29,6 +28,12 @@ public class TimeSlotService implements TimeSlotManager {
     }
 
     @Override
+    public boolean isExists(@NotNull Long id) {
+        logger.info("Checking if time slot exists for ID {}", id);
+        return timeSlotRepository.existsById(id);
+    }
+
+    @Override
     public TimeSlotDto findById(@NotNull Long id) {
         logger.info("Getting time slot by ID {}", id);
         return timeSlotRepository.findById(id)
@@ -38,8 +43,8 @@ public class TimeSlotService implements TimeSlotManager {
     @Override
     public List<TimeSlotDto> findByScheduleId(@NotNull Long scheduleId) {
         logger.info("Getting time slots for schedule ID {}", scheduleId);
-        Optional<List<TimeSlot>> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
-        return timeSlots.map(timeSlotMapper::toDtoList).orElseGet(List::of);
+        List<TimeSlot> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
+        return timeSlotMapper.toDtoList(timeSlots);
     }
 
     @Override

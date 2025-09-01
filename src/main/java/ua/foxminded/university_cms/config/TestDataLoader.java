@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import ua.foxminded.university_cms.repository.*;
 import ua.foxminded.university_cms.repository.entity.Schedule;
+import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.repository.entity.User;
 
 import java.util.List;
@@ -26,6 +27,11 @@ public class TestDataLoader implements ApplicationRunner {
     private final CourseRepository courseRepository;
     private final ScheduleRepository scheduleRepository;
     private final TimeSlotRepository timeSlotRepository;
+
+    private List<User> savedUsers;
+    private List<Schedule> savedSchedules;
+    private List<TimeSlot> savedTimeSlots;
+
 
     public TestDataLoader(UserRepository userRepository,
                           GroupRepository groupRepository,
@@ -56,17 +62,22 @@ public class TestDataLoader implements ApplicationRunner {
             logger.info("Loading test users data...");
             //master admin
             userRepository.save(User.builder().role(Role.ADMIN).fullName("ADMINISTRATOR").alias("admin").password("admin").email("").build());
-
             userRepository.saveAll(TestDataProvider.getTestUsers());
         }
 
-        List<User> users = userRepository.findAll();
-
+        savedUsers = userRepository.findAll();
 
         if (scheduleRepository.count() == 0) {
-            List<Schedule> schedules = TestDataProvider.getTestSchedules(users);
-            logger.info("Loading test schedules data... {}", schedules.size());
-            scheduleRepository.saveAll(schedules);
+            logger.info("Loading test schedules data...");
+            scheduleRepository.saveAll(TestDataProvider.getTestSchedules(savedUsers));
+        }
+
+        savedSchedules = scheduleRepository.findAll();
+
+        if (timeSlotRepository.count() == 0) {
+            logger.info("Loading test time slots data...");
+            List<TimeSlot> timeSlots = TestDataProvider.getTestTimeSlotsForSchedules(savedSchedules);
+            timeSlotRepository.saveAll(timeSlots);
         }
 
         if (groupRepository.count() == 0) {

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{fragments/layout(title=${schedule.id != null ? 'Edit Schedule' : 'Add New Schedule'})}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<div class="container mt-5 content" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <div class="card-body">
+            <h2 class="mb-4 fw-bold" th:text="${schedule.id != null ? 'Edit Schedule' : 'Add New Schedule'}"></h2>
+
+            <form method="post"
+                  th:action="${schedule.id} != null ? @{/schedules/{id}(id=${schedule.id})} : @{/schedules}"
+                  th:object="${schedule}">
+
+                <!-- Schedule Owner -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Schedule Owner ID</label>
+                    <input class="form-control" type="number" placeholder="Enter user ID" required th:field="*{ownerId}"/>
+                </div>
+
+                <!-- Schedule Date -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Schedule Date</label>
+                    <input class="form-control" required th:field="*{localDate}" type="date"/>
+                </div>
+
+                <!-- Timeslots Section (only for existing schedules) -->
+                <div th:if="${schedule.id != null}" class="mt-4">
+                    <h5>Timeslots</h5>
+
+                    <!-- Existing Timeslots -->
+                    <div th:if="${schedule.timeSlots != null and !schedule.timeSlots.isEmpty()}">
+                        <div class="row mb-2" th:each="timeslot : ${schedule.timeSlots}">
+                            <div class="col-md-3" th:text="${timeslot.startTime + ' - ' + timeslot.endTime}"></div>
+                            <div class="col-md-3" th:text="${timeslot.room}"></div>
+                            <div class="col-md-3" th:text="${timeslot.activity}"></div>
+                            <div class="col-md-3">
+                                <form method="post" th:action="@{/schedules/{id}/timeslots/{tid}/delete(id=${schedule.id}, tid=${timeslot.id})}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Timeslot Form -->
+                    <form method="post" th:action="@{/schedules/{id}/timeslots(id=${schedule.id})}" class="border-top pt-3">
+                        <h6>Add Timeslot</h6>
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <input type="time" class="form-control" name="startTime" required>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="time" class="form-control" name="endTime" required>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="form-control" name="room" placeholder="Room" required>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-control" name="activity" required>
+                                    <option value="">Activity</option>
+                                    <option value="LECTURE">Lecture</option>
+                                    <option value="SEMINAR">Seminar</option>
+                                    <option value="LAB">Lab</option>
+                                    <option value="EXAM">Exam</option>
+                                </select>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="submit" class="btn btn-success btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-secondary" th:href=" @{/schedules}">Cancel</a>
+                    <button class="btn btn-success" type="submit">
+                        <span th:text="${schedule.id != null ? 'Update Schedule' : 'Create Schedule'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+</body>
+</html>

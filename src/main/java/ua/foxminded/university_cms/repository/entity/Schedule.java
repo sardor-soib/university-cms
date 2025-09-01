@@ -21,12 +21,15 @@ public class Schedule {
     @Column(name = "local_date", nullable = false)
     private LocalDate localDate;
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    // foreign key in timeslots table
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "schedules_timeslots",
+            joinColumns = @JoinColumn(name = "schedule_id"),
+            inverseJoinColumns = @JoinColumn(name = "timeslot_id")
+    )
     private List<TimeSlot> timeSlots;
 
     public Schedule() {
-
     }
 
     public Schedule(Long id, User owner, LocalDate localDate, List<TimeSlot> timeSlots) {

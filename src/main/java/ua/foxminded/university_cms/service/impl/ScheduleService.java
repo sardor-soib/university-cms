@@ -14,6 +14,7 @@ import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
 import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.ScheduleMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
+import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -43,11 +44,26 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public ScheduleDto create(@NotNull ScheduleDto scheduleDto) {
+    public ScheduleDto create(@NotNull ScheduleDto scheduleDto, @NotNull List<TimeSlotDto> timeSlots)  {
         logger.info("Creating schedule for owner {}", scheduleDto.ownerId());
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
-        scheduleRepository.save(schedule);
-        return scheduleDto;
+        Schedule savedSchedule = scheduleRepository.save(schedule);
+
+        timeSlots.forEach(timeSlotDto -> {
+            if (timeSlotDto.id() == null) {
+                timeSlotService.create(timeSlotDto);
+            } else {
+                timeSlotService.update(timeSlotDto.id(), timeSlotDto);
+            }
+        });
+        return scheduleMapper.toDto(savedSchedule);
+    }
+
+    @Override
+    public ScheduleDto findById(@NotNull Long id) {
+        logger.info("Getting schedule by id {}", id);
+        Optional<Schedule> schedule = scheduleRepository.findById(id);
+        return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
     }
 
     @Override
@@ -97,8 +113,9 @@ public class ScheduleService implements Schedulable, ScheduleManager {
             throw new ResourceNotFoundException("Schedule not found for owner " + id);
         }
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
-        scheduleRepository.save(schedule);
-        return scheduleDto;
+        schedule.setId(id);
+        Schedule savedSchedule = scheduleRepository.save(schedule);
+        return scheduleMapper.toDto(savedSchedule);
     }
 
     @Override

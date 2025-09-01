@@ -55,7 +55,7 @@ class GroupControllerTest {
     void shouldShowCreateForm() throws Exception {
         mockMvc.perform(get("/groups/new"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("group/form"))
+                .andExpect(view().name("group/form.html"))
                 .andExpect(model().attributeExists("group"));
     }
 
@@ -75,7 +75,7 @@ class GroupControllerTest {
 
         mockMvc.perform(get("/groups/1/edit"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("group/form"))
+                .andExpect(view().name("group/form.html"))
                 .andExpect(model().attributeExists("group"));
     }
 
