@@ -76,10 +76,17 @@ public class ScheduleController {
         return REDIRECT;
     }
 
-    @DeleteMapping("/schedules/{id}")
+    @GetMapping("/{id}/delete")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
-    public void delete(@PathVariable Long id) {
+    public String deleteGet(@PathVariable Long id) {
+        return REDIRECT;
+    }
+
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public String delete(@PathVariable Long id) {
         scheduleService.remove(id);
+        return REDIRECT;
     }
 
 

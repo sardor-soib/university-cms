@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{fragments/layout(title='Time Slots')}"
+      xmlns:layout="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+
+
+<body>
+<main class="container mt-4 content" layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark" th:href="@{/timeslots}">Timeslots</a>
+        </h1>
+    </div>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Activity</th>
+            <th>Room</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="timeslot : ${timeslots}">
+            <td th:text="${timeslot.id}"></td>
+            <td th:text="${timeslot.startTime}"></td>
+            <td th:text="${timeslot.endTime}"></td>
+            <td th:text="${timeslot.activity}"></td>
+            <td th:text="${timeslot.room}"></td>
+            <td class="d-flex justify-content-end gap-2" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
+                <!-- Edit -->
+                <button class="btn btn-edit btn-sm"
+                        th:attr="data-startTime=${timeslot.startTime},data-endTime=${timeslot.endTime},data-activity=${timeslot.activity},data-room=${timeslot.room}"
+                        th:onclick="'window.location.href=\'' + @{/schedules/{id}/timeslots/{timeslotId}/edit(id=${schedule.id}, timeslotId=${timeslot.id})} + '\''">
+                    Edit
+                </button>
+                <!-- Delete -->
+                <form method="post" onsubmit="return window.confirm('Are you sure you want to delete this schedule?')"
+                      style="display: inline;"
+                      th:action="@{/schedule/{id}/timeslot/{timeslotId}/delete(id=${schedule.id}, timeslotId=${timeslot.id})}">
+                    <button class="btn btn-delete btn-sm" type="submit">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

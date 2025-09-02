@@ -19,13 +19,19 @@ public class TimeSlotController {
         this.timeSlotService = timeSlotService;
     }
 
-    @GetMapping
+    @GetMapping("/timeslots")
     public String findAll(Model model) {
         model.addAttribute("timeslots", timeSlotService.findAll());
-        return "timeslot/TimeSlots";
+        return "timeslot/list";
     }
 
-    @PostMapping("/schedules/{scheduleId}/timeslots")
+    @GetMapping("/schedules/{scheduleId}/timeslots")
+    public String findTimeSlotsByScheduleId(@PathVariable Long scheduleId, Model model){
+        model.addAttribute("timeslots", timeSlotService.findByScheduleId(scheduleId));
+        return "timeslot/list";
+    }
+
+    @PostMapping("/schedules/{scheduleId}/timeslots/new")
     public String addTimeslot(@PathVariable Long scheduleId, @ModelAttribute TimeSlotDto timeSlotDto) {
         // Create new TimeSlotDto with scheduleId
         TimeSlotDto timeSlotWithSchedule = TimeSlotDto.builder()
