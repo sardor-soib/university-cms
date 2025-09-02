@@ -7,17 +7,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.ScheduleRepository;
 import ua.foxminded.university_cms.repository.entity.Schedule;
+import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.service.Schedulable;
 import ua.foxminded.university_cms.service.ScheduleManager;
 import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
 import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.ScheduleMapper;
+import ua.foxminded.university_cms.service.mapper.TimeSlotMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,12 +32,14 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     ScheduleRepository scheduleRepository;
     ScheduleMapper scheduleMapper;
     TimeSlotManager timeSlotService;
+    TimeSlotMapper timeSlotMapper;
 
     @Autowired
-    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleMapper scheduleMapper, TimeSlotManager timeSlotService) {
+    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleMapper scheduleMapper, TimeSlotManager timeSlotService, TimeSlotMapper timeSlotMapper) {
         this.scheduleRepository = scheduleRepository;
         this.scheduleMapper = scheduleMapper;
         this.timeSlotService = timeSlotService;
+        this.timeSlotMapper = timeSlotMapper;
     }
 
     @Override
@@ -122,5 +127,31 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     public void remove(@NotNull Long id) {
         logger.info("Removing schedule for owner {}", id);
         scheduleRepository.deleteById(id);
+    }
+
+    @Override
+    public void addTimeslotToSchedule(Long timeslotId, Long scheduleId) {
+        logger.info("Adding timeslot {} to schedule {}", timeslotId, scheduleId);
+        
+        // Fetch actual entities from database (not from DTO)
+        TimeSlot timeslot = timeSlotMapper.toEntity(timeSlotService.findById(timeslotId));
+        Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow();
+
+        // Initialize collections if null
+        if (schedule.getTimeSlots() == null) {
+            schedule.setTimeSlots(new ArrayList<>());
+        }
+        if (timeslot.getSchedules() == null) {
+            timeslot.setSchedules(new ArrayList<>());
+        }
+
+        // Add to both sides of the relationship
+        schedule.getTimeSlots().add(timeslot);
+        timeslot.getSchedules().add(schedule);
+        
+        // Save the owning side
+        scheduleRepository.save(schedule);
+        
+        logger.info("Successfully added timeslot {} to schedule {}", timeslotId, scheduleId);
     }
 }

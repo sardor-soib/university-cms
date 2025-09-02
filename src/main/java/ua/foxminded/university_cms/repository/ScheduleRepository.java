@@ -30,4 +30,6 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     ) throws java.sql.SQLException;
+
+
 }

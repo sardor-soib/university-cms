@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ua.foxminded.university_cms.service.ScheduleManager;
+import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
@@ -18,13 +19,15 @@ import java.util.List;
 public class ScheduleController {
 
     private final ScheduleManager scheduleService;
+    private final TimeSlotManager timeSlotService;
     private static final String REDIRECT = "redirect:/schedules";
     private static final String FORM = "schedule/form.html";
     private static final String LIST = "schedule/list";
 
     @Autowired
-    public ScheduleController(ScheduleManager scheduleService) {
+    public ScheduleController(ScheduleManager scheduleService, TimeSlotManager timeSlotService) {
         this.scheduleService = scheduleService;
+        this.timeSlotService = timeSlotService;
     }
 
     @GetMapping
@@ -63,9 +66,12 @@ public class ScheduleController {
     }
 
     @GetMapping("/{id}/edit")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showEditForm(@PathVariable Long id, Model model) {
-        model.addAttribute("schedule", scheduleService.findById(id));
+        ScheduleDto schedule = scheduleService.findById(id);
+        List<TimeSlotDto> timeslots = timeSlotService.findByScheduleId(id);
+
+        model.addAttribute("schedule", schedule);
+        model.addAttribute("timeslots", timeslots);
         return FORM;
     }
 
@@ -89,5 +95,10 @@ public class ScheduleController {
         return REDIRECT;
     }
 
-
+    // ADD existing timeslot to schedule
+    @GetMapping("/{scheduleId}/timeslots/{timeslotId}/add")
+    public String addTimeslot(@PathVariable Long scheduleId, @PathVariable Long timeslotId) {
+        scheduleService.addTimeslotToSchedule(timeslotId, scheduleId);
+        return "redirect:/schedules/" + scheduleId + "/timeslots";
+    }
 }

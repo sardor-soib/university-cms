@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import ua.foxminded.university_cms.repository.Activity;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -85,6 +86,10 @@ public class TimeSlot {
 
     public List<Schedule> getSchedules() {
         return schedules;
+    }
+
+    public void setSchedules(List<Schedule> schedules) {
+        this.schedules = schedules;
     }
 
     public void addSchedule(Schedule schedule) {

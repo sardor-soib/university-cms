@@ -8,11 +8,15 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.*;
 import ua.foxminded.university_cms.repository.entity.Schedule;
-import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.repository.entity.User;
+import ua.foxminded.university_cms.service.impl.ScheduleService;
+import ua.foxminded.university_cms.service.impl.TimeSlotService;
+import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
+import java.time.LocalTime;
 import java.util.List;
 
 @Component
@@ -27,25 +31,27 @@ public class TestDataLoader implements ApplicationRunner {
     private final CourseRepository courseRepository;
     private final ScheduleRepository scheduleRepository;
     private final TimeSlotRepository timeSlotRepository;
-
-    private List<User> savedUsers;
-    private List<Schedule> savedSchedules;
-    private List<TimeSlot> savedTimeSlots;
-
+    private final TimeSlotService timeSlotService;
+    private final ScheduleService scheduleService;
 
     public TestDataLoader(UserRepository userRepository,
                           GroupRepository groupRepository,
                           CourseRepository courseRepository,
                           ScheduleRepository scheduleRepository,
-                          TimeSlotRepository timeSlotRepository) {
+                          TimeSlotRepository timeSlotRepository,
+                          TimeSlotService timeSlotService,
+                          ScheduleService scheduleService) {
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
         this.courseRepository = courseRepository;
         this.scheduleRepository = scheduleRepository;
         this.timeSlotRepository = timeSlotRepository;
+        this.timeSlotService = timeSlotService;
+        this.scheduleService = scheduleService;
     }
 
     @Override
+    @Transactional
     public void run(ApplicationArguments args) {
         try {
             logger.info("Starting test data loading...");
@@ -65,20 +71,28 @@ public class TestDataLoader implements ApplicationRunner {
             userRepository.saveAll(TestDataProvider.getTestUsers());
         }
 
-        savedUsers = userRepository.findAll();
+        final List<User> savedUsers = userRepository.findAll();
 
         if (scheduleRepository.count() == 0) {
             logger.info("Loading test schedules data...");
             scheduleRepository.saveAll(TestDataProvider.getTestSchedules(savedUsers));
         }
 
-        savedSchedules = scheduleRepository.findAll();
+        final List<Schedule> savedSchedules = scheduleRepository.findAll();
 
-        if (timeSlotRepository.count() == 0) {
-            logger.info("Loading test time slots data...");
-            List<TimeSlot> timeSlots = TestDataProvider.getTestTimeSlotsForSchedules(savedSchedules);
-            timeSlotRepository.saveAll(timeSlots);
+        logger.info("Creating basic timeslots...");
+        for (int i = 0; i < 5; i++) {
+            TimeSlotDto timeSlotDto = TimeSlotDto.builder()
+                    .startTime(LocalTime.of(8 + i, 0).toString())
+                    .endTime(LocalTime.of(9 + i, 0).toString())
+                    .room("Room " + (100 + i))
+                    .activity(Activity.values()[i % Activity.values().length].name())
+                    .build();
+            
+            TimeSlotDto created = timeSlotService.create(timeSlotDto);
+            logger.info("Created basic timeslot ID: {}", created.id());
         }
+        logger.info("Total timeslots after creation: {}", timeSlotRepository.count());
 
         if (groupRepository.count() == 0) {
             logger.info("Loading test groups data...");

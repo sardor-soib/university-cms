@@ -21,4 +21,6 @@ public interface ScheduleManager extends Schedulable {
     ScheduleDto update(@NotNull Long id, @NotNull ScheduleDto scheduleDto);
 
     void remove(@NotNull Long id);
+
+    void addTimeslotToSchedule(Long timeslotId, Long scheduleId);
 }

@@ -9,8 +9,9 @@
 <main class="container mt-4 content" layout:fragment="content">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>
-            <a class="text-decoration-none text-dark" th:href="@{/timeslots}">Timeslots</a>
+            <a class="text-decoration-none text-dark" th:href="@{/schedules/{id}/timeslots(id=${scheduleId})}">Timeslots for Schedule [[${scheduleId}]]</a>
         </h1>
+        <a class="btn btn-success" th:href="@{/schedules/{id}/timeslots/new(id=${scheduleId})}">Add Timeslot</a>
     </div>
     <table class="table table-striped">
         <thead>
@@ -20,6 +21,7 @@
             <th>End Time</th>
             <th>Activity</th>
             <th>Room</th>
+            <th>Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -29,20 +31,10 @@
             <td th:text="${timeslot.endTime}"></td>
             <td th:text="${timeslot.activity}"></td>
             <td th:text="${timeslot.room}"></td>
-            <td class="d-flex justify-content-end gap-2" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
-                <!-- Edit -->
-                <button class="btn btn-edit btn-sm"
-                        th:attr="data-startTime=${timeslot.startTime},data-endTime=${timeslot.endTime},data-activity=${timeslot.activity},data-room=${timeslot.room}"
-                        th:onclick="'window.location.href=\'' + @{/schedules/{id}/timeslots/{timeslotId}/edit(id=${schedule.id}, timeslotId=${timeslot.id})} + '\''">
-                    Edit
-                </button>
-                <!-- Delete -->
-                <form method="post" onsubmit="return window.confirm('Are you sure you want to delete this schedule?')"
-                      style="display: inline;"
-                      th:action="@{/schedule/{id}/timeslot/{timeslotId}/delete(id=${schedule.id}, timeslotId=${timeslot.id})}">
-                    <button class="btn btn-delete btn-sm" type="submit">
-                        Delete
-                    </button>
+            <td class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/schedules/{sid}/timeslots/{id}/edit(sid=${scheduleId}, id=${timeslot.id})}">Edit</a>
+                <form method="post" th:action="@{/schedules/{sid}/timeslots/{id}/delete(sid=${scheduleId}, id=${timeslot.id})}" style="display: inline;">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this timeslot?')">Delete</button>
                 </form>
             </td>
         </tr>

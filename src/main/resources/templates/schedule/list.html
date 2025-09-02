@@ -42,17 +42,15 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="schedule : ${schedules}" style="cursor: pointer;" th:onclick="'window.location.href=\'' + @{/schedules/{id}/timeslots(id=${schedule.id})} + '\''">
+        <tr th:each="schedule : ${schedules}">
             <td th:text="${schedule.id}"></td>
             <td th:text="${schedule.ownerId != null ? schedule.ownerId : 'N/A'}"></td>
             <td th:text="${schedule.localDate}"></td>
             <td class="d-flex justify-content-end gap-2" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
+                <!-- Manage Timeslots -->
+                <a class="btn btn-info btn-sm" th:href="@{/schedules/{id}/timeslots(id=${schedule.id})}">Timeslots</a>
                 <!-- Edit -->
-                <button class="btn btn-edit btn-sm"
-                        th:attr="data-id=${schedule.id},data-ownerId=${schedule.ownerId},data-localDate=${schedule.localDate},data-timeslots=${schedule.timeSlots}"
-                        th:onclick="'window.location.href=\'' + @{/schedules/{id}/edit(id=${schedule.id})} + '\''">
-                    Edit
-                </button>
+                <a class="btn btn-edit btn-sm" th:href="@{/schedules/{id}/edit(id=${schedule.id})}">Edit</a>
                 <!-- Delete -->
                 <form method="post" onsubmit="return window.confirm('Are you sure you want to delete this schedule?')"
                       style="display: inline;"

@@ -72,4 +72,5 @@ public class TimeSlotService implements TimeSlotManager {
         logger.info("Removing time slot with ID {}", id);
         timeSlotRepository.deleteById(id);
     }
+
 }

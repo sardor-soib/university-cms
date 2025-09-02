@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ua.foxminded.university_cms.service.ScheduleManager;
+import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
 
 import java.util.List;
@@ -24,9 +25,12 @@ class ScheduleControllerTest {
     @Mock
     private ScheduleManager scheduleService;
 
+    @Mock
+    private TimeSlotManager timeSlotService;
+
     @BeforeEach
     void setUp() {
-        ScheduleController controller = new ScheduleController(scheduleService);
+        ScheduleController controller = new ScheduleController(scheduleService, timeSlotService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
