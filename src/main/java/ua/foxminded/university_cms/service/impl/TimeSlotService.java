@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.TimeSlotRepository;
 import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.service.TimeSlotManager;
@@ -43,7 +44,9 @@ public class TimeSlotService implements TimeSlotManager {
     @Override
     public List<TimeSlotDto> findByScheduleId(@NotNull Long scheduleId) {
         logger.info("Getting time slots for schedule ID {}", scheduleId);
+        timeSlotRepository.flush();
         List<TimeSlot> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
+        logger.info("Found {} timeslots for schedule {}", timeSlots.size(), scheduleId);
         return timeSlotMapper.toDtoList(timeSlots);
     }
 
@@ -68,9 +71,9 @@ public class TimeSlotService implements TimeSlotManager {
         return timeSlotMapper.toDto(timeSlotRepository.save(timeSlot));
     }
 
+    @Transactional
     public void remove(@NotNull Long id) {
         logger.info("Removing time slot with ID {}", id);
         timeSlotRepository.deleteById(id);
     }
-
 }

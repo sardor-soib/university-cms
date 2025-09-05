@@ -15,11 +15,13 @@ public interface CourseManager {
 
     List<CourseDto> findByName(@NotNull String name);
 
+    List<CourseDto> findByUser(Long userId);
+
     List<CourseDto> findAll();
 
     CourseDto update(@NotNull Long id, @NotNull CourseDto courseDto);
 
     void remove(@NotNull Long id);
 
-    List<CourseDto> getCoursesByUser(Long userId);
+
 }

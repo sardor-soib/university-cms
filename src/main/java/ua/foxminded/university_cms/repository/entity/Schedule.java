@@ -21,12 +21,7 @@ public class Schedule {
     @Column(name = "local_date", nullable = false)
     private LocalDate localDate;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "schedules_timeslots",
-            joinColumns = @JoinColumn(name = "schedule_id"),
-            inverseJoinColumns = @JoinColumn(name = "timeslot_id")
-    )
+    @OneToMany(mappedBy = "schedule", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<TimeSlot> timeSlots;
 
     public Schedule() {

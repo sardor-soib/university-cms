@@ -1,15 +1,12 @@
 package ua.foxminded.university_cms.web.dto;
 
-
-import java.util.List;
-
 public record TimeSlotDto(
         Long id,
         String startTime,
         String endTime,
         String activity,
         String room,
-        List<Long>scheduleIds
+        Long scheduleId
 ) {
 
     public static TimeSlotDto.Builder builder() {
@@ -17,13 +14,12 @@ public record TimeSlotDto(
     }
 
     public static class Builder {
+        Long scheduleId;
         private Long id;
         private String startTime;
         private String endTime;
         private String activity;
         private String room;
-        List<Long>scheduleIds;
-
 
         public TimeSlotDto.Builder id(Long id) {
             this.id = id;
@@ -50,13 +46,13 @@ public record TimeSlotDto(
             return this;
         }
 
-        public TimeSlotDto.Builder scheduleIds(List<Long> scheduleIds) {
-            this.scheduleIds = scheduleIds;
+        public TimeSlotDto.Builder scheduleId(Long scheduleId) {
+            this.scheduleId = scheduleId;
             return this;
         }
 
         public TimeSlotDto build() {
-            return new TimeSlotDto(id, startTime, endTime, activity, room, scheduleIds);
+            return new TimeSlotDto(id, startTime, endTime, activity, room, scheduleId);
         }
     }
 }

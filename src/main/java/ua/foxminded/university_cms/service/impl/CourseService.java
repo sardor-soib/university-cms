@@ -66,7 +66,7 @@ public class CourseService implements CourseManager {
     }
 
     @Override
-    public List<CourseDto> getCoursesByUser(Long userId) {
+    public List<CourseDto> findByUser(Long userId) {
         logger.info("Retrieving courses for user with ID {}", userId);
         return courseMapper.toDtoList(courseRepository.findByUsers_Id(userId));
     }

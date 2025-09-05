@@ -18,9 +18,11 @@ import java.util.Objects;
 @Controller
 @RequestMapping("/users")
 @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
-public class UserController {
+public class UserController extends BaseController {
 
-    private static final String REDIRECT = "redirect:/users";
+    private static final String ENTITY_NAME = "user";
+    private static final String USERS = "users";
+
     private final UserService userService;
     private final CourseService courseService;
     private final GroupService groupService;
@@ -39,10 +41,10 @@ public class UserController {
 
         List<UserDto> users = userService.findAll();
 
-        model.addAttribute("users", users);
+        model.addAttribute(USERS, users);
         model.addAttribute("availableRoles", Role.values());
 
-        return "user/users";
+        return listView(ENTITY_NAME);
     }
 
     @GetMapping("/students")
@@ -54,7 +56,7 @@ public class UserController {
         } else {
             users = userService.findAllByRole("STUDENT");
         }
-        model.addAttribute("users", users);
+        model.addAttribute(USERS, users);
         model.addAttribute("allGroups", groupService.findAll());
         model.addAttribute("selectedGroupId", groupId);
         return "user/students";
@@ -64,46 +66,46 @@ public class UserController {
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String listAllTeachers(Model model) {
         List<UserDto> users = userService.findAllByRole("TEACHER");
-        model.addAttribute("users", users);
+        model.addAttribute(USERS, users);
         return "user/teachers";
     }
 
     @GetMapping("/new")
     @PreAuthorize("hasRole('ADMIN')")
     public String showCreateForm(Model model) {
-        model.addAttribute("user", UserDto.builder().build());
-        return "user/form.html";
+        model.addAttribute(ENTITY_NAME, UserDto.builder().build());
+        return formView(ENTITY_NAME);
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public String addUser(@ModelAttribute("user") UserDto userDto) {
+    public String addUser(@ModelAttribute(ENTITY_NAME) UserDto userDto) {
         userService.create(userDto);
-        return REDIRECT;
+        return redirectTo(USERS);
     }
 
     @GetMapping("/{id}/edit")
     @PreAuthorize("hasRole('ADMIN')")
     public String showEditForm(@PathVariable Long id, Model model) {
-        model.addAttribute("user", userService.findById(id));
-        return "user/form.html";
+        model.addAttribute(ENTITY_NAME, userService.findById(id));
+        return formView(ENTITY_NAME);
     }
 
     @PostMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public String updateUser(@PathVariable Long id, @ModelAttribute("user") UserDto userDto) {
+    public String updateUser(@PathVariable Long id, @ModelAttribute(ENTITY_NAME) UserDto userDto) {
         if (!Objects.equals(userDto.id(), id)) {
             throw new IllegalArgumentException("Invalid ID provided");
         }
         userService.update(id, userDto);
-        return REDIRECT;
+        return redirectTo(USERS);
     }
 
     @PostMapping("/{id}/delete")
     @PreAuthorize("hasRole('ADMIN')")
     public String delete(@PathVariable Long id) {
         userService.remove(id);
-        return REDIRECT;
+        return redirectTo(USERS);
     }
 
     @GetMapping("/search")
@@ -113,7 +115,7 @@ public class UserController {
         } else {
             model.addAttribute("users", userService.findByKeyFieldsContaining(query));
         }
-        return "user/users";
+        return listView(ENTITY_NAME);
     }
 
     @PostMapping("/changeRole")
@@ -129,14 +131,14 @@ public class UserController {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Failed to change user role: " + e.getMessage());
         }
-        return REDIRECT;
+        return redirectTo(USERS);
     }
 
     @GetMapping("/{id}/courses")
     @PreAuthorize("#id == principal.id")
     public String showUserCourses(@PathVariable Long id, Model model) {
-        model.addAttribute("courses", courseService.getCoursesByUser(id));
-        model.addAttribute("user", userService.findById(id));
-        return "course/list";
+        model.addAttribute("courses", courseService.findByUser(id));
+        model.addAttribute(ENTITY_NAME, userService.findById(id));
+        return listView(ENTITY_NAME);
     }
 }

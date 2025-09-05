@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" layout:decorate="~{fragments/layout(title=${timeslot.id != null ? 'Edit Timeslot' : 'Add New Timeslot'})}"
+<html lang="en"
+      layout:decorate="~{fragments/layout(title=${timeslot.id != null ? 'Edit Timeslot' : 'Add New Timeslot'})}"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       xmlns:th="http://www.thymeleaf.org">
 
@@ -16,19 +17,20 @@
                 <!-- Start Time -->
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Start Time</label>
-                    <input class="form-control" type="time" required th:field="*{startTime}"/>
+                    <input class="form-control" required th:field="*{startTime}" type="time"/>
                 </div>
 
                 <!-- End Time -->
                 <div class="mb-3">
                     <label class="form-label fw-semibold">End Time</label>
-                    <input class="form-control" type="time" required th:field="*{endTime}"/>
+                    <input class="form-control" required th:field="*{endTime}" type="time"/>
                 </div>
 
                 <!-- Room -->
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Room</label>
-                    <input class="form-control" type="text" placeholder="Enter room number" required th:field="*{room}"/>
+                    <input class="form-control" placeholder="Enter room number" required th:field="*{room}"
+                           type="text"/>
                 </div>
 
                 <!-- Activity -->

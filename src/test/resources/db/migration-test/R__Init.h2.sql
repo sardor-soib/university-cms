@@ -53,7 +53,10 @@ CREATE TABLE IF NOT EXISTS timeslots (
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
     activity VARCHAR(50) NOT NULL,
-    room VARCHAR(50) NOT NULL
+    room VARCHAR(50) NOT NULL,
+    schedule_id BIGINT NOT NULL,
+    CONSTRAINT fk_timeslots_schedule
+        FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id) ON DELETE CASCADE
 );
 
 -- Users-Courses join table
@@ -65,14 +68,4 @@ CREATE TABLE IF NOT EXISTS users_courses (
         FOREIGN KEY (user_id) REFERENCES university_cms.users(user_id),
     CONSTRAINT fk_users_courses_course
         FOREIGN KEY (course_id) REFERENCES university_cms.courses(course_id)
-);
-
-CREATE TABLE IF NOT EXISTS schedules_timeslots (
-    schedule_id BIGINT NOT NULL,
-    timeslot_id BIGINT NOT NULL,
-    PRIMARY KEY (schedule_id, timeslot_id),
-    CONSTRAINT fk_schedules_timeslots_schedule
-        FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id) ON DELETE CASCADE,
-    CONSTRAINT fk_schedules_timeslots_timeslot
-        FOREIGN KEY (timeslot_id) REFERENCES timeslots(timeslot_id) ON DELETE CASCADE
 );

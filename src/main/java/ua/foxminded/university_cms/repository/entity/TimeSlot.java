@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import ua.foxminded.university_cms.repository.Activity;
 
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "timeslots", schema = "university_cms")
@@ -22,26 +20,28 @@ public class TimeSlot {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "activity", nullable = false)
     private Activity activity;
 
     @Column(name = "room", nullable = false)
     private String room;
 
-    @ManyToMany(mappedBy = "timeSlots")
-    private List<Schedule> schedules;
+    @ManyToOne
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
 
     public TimeSlot() {
     }
 
     public TimeSlot(Long id, LocalTime startTime, LocalTime endTime,
-                    Activity activity, String room, List<Schedule> schedules) {
+                    Activity activity, String room, Schedule schedule) {
         this.id = id;
         this.startTime = startTime;
         this.endTime = endTime;
         this.activity = activity;
         this.room = room;
-        this.schedules = schedules;
+        this.schedule = schedule;
     }
 
     public Long getId() {
@@ -84,15 +84,11 @@ public class TimeSlot {
         this.room = room;
     }
 
-    public List<Schedule> getSchedules() {
-        return schedules;
+    public Schedule getSchedule() {
+        return schedule;
     }
 
-    public void setSchedules(List<Schedule> schedules) {
-        this.schedules = schedules;
-    }
-
-    public void addSchedule(Schedule schedule) {
-        this.schedules.add(schedule);
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
     }
 }
