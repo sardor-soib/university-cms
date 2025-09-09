@@ -150,16 +150,7 @@ class ScheduleControllerTest {
     }
 
     @Test
-    void shouldDeleteScheduleGet() throws Exception {
-        mockMvc.perform(get("/schedules/1/delete"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/schedules"));
-
-        verifyNoInteractions(scheduleService);
-    }
-
-    @Test
-    void shouldDeleteSchedulePost() throws Exception {
+    void shouldDeleteSchedule() throws Exception {
         mockMvc.perform(post("/schedules/1/delete"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/schedules"));
