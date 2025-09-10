@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "users", schema = "university_cms")
+@Table(name = "users")
 public class User {
 
     @Id

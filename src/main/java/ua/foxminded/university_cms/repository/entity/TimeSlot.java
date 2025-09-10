@@ -6,7 +6,7 @@ import ua.foxminded.university_cms.repository.Activity;
 import java.time.LocalTime;
 
 @Entity
-@Table(name = "timeslots", schema = "university_cms")
+@Table(name = "timeslots")
 public class TimeSlot {
 
     @Id

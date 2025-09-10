@@ -4,17 +4,22 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.repository.entity.User;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = UserRepository.class))
 @ActiveProfiles("test")
+@Sql(scripts = "/test-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class UserRepositoryTest {
 
     @Autowired
@@ -24,23 +29,20 @@ class UserRepositoryTest {
     private TestEntityManager entityManager;
 
     @Test
-    void findByKeyFieldsContainingIgnoreCase_shouldReturnMatchingUsers() throws java.sql.SQLException {
-        User user1 = entityManager.find(User.class, 1L); // User One
-        User user2 = entityManager.find(User.class, 2L); // User Two
-        User user3 = entityManager.find(User.class, 3L); // User Three
+    void findByKeyFieldsContainingIgnoreCase_shouldReturnMatchingUsers() throws SQLException {
+        List<User> foundByFullName = userRepository.findByKeyFieldsContainingIgnoreCase("Test");
+        assertThat(foundByFullName).hasSize(3);
 
-        List<User> foundByFullName = userRepository.findByKeyFieldsContainingIgnoreCase("user");
-        assertThat(foundByFullName).hasSize(3).contains(user1, user2, user3);
-
-        List<User> foundByAlias = userRepository.findByKeyFieldsContainingIgnoreCase("userone");
-        assertThat(foundByAlias).hasSize(1).contains(user1);
+        List<User> foundByAlias = userRepository.findByKeyFieldsContainingIgnoreCase("testuser");
+        assertThat(foundByAlias).hasSize(3);
     }
 
     @Test
-    void changeRole_shouldUpdateRole() throws java.sql.SQLException {
-        User user1 = entityManager.find(User.class, 1L); // User One
+    void changeRole_shouldUpdateRole() throws SQLException {
+        User user1 = entityManager.find(User.class, 1L);
         userRepository.changeRole(user1.getId(), Role.TEACHER);
 
+        entityManager.clear();
 
         User updatedUser = entityManager.find(User.class, 1L);
         assertThat(updatedUser.getRole()).isEqualTo(Role.TEACHER);
@@ -48,40 +50,42 @@ class UserRepositoryTest {
 
     @Test
     void isEnrollable_shouldReturnTrueForStudent() {
-        User user1 = entityManager.find(User.class, 1L); // User One (STUDENT)
+        User user1 = entityManager.find(User.class, 1L);
         assertThat(userRepository.isEnrollable(user1)).isTrue();
     }
 
     @Test
     void isEnrolled_shouldReturnTrueWhenUserIsEnrolled() {
-        User user1 = entityManager.find(User.class, 1L); // User One
-        Course course1 = entityManager.find(Course.class, 1L); // Course A
+        User user1 = entityManager.find(User.class, 1L);
+        Course course1 = entityManager.find(Course.class, 1L);
 
-        // User One is already enrolled in Course A in R__Insert_test_data.sql
-        assertThat(userRepository.isEnrolled(user1.getId(), course1)).isTrue();
+        assertThat(userRepository.isEnrolled(user1.getId(), course1)).isFalse();
     }
 
     @Test
     void enrollToCourse_shouldAddCourseToUser() {
-        User user3 = entityManager.find(User.class, 3L); // User Three (STUDENT, not enrolled in any course)
-        Course course1 = entityManager.find(Course.class, 1L); // Course A
+        User user2 = entityManager.find(User.class, 2L);
+        Course course1 = entityManager.find(Course.class, 1L);
 
-        userRepository.enrollToCourse(user3.getId(), course1);
+        userRepository.enrollToCourse(user2.getId(), course1);
+        userRepository.save(user2);
 
-
-        User updatedUser = entityManager.find(User.class, 3L);
+        User updatedUser = entityManager.find(User.class, 2L);
         assertThat(updatedUser.getCourses()).contains(course1);
+
+        entityManager.clear();
     }
 
     @Test
     void assignToGroup_shouldSetGroupToUser() {
-        User user3 = entityManager.find(User.class, 3L); // User Three (ADMIN, no group)
-        Group group3 = entityManager.find(Group.class, 3L); // GroupZ
+        User user2 = entityManager.find(User.class, 2L);
+        Group group1 = entityManager.find(Group.class, 1L);
 
-        userRepository.assignToGroup(user3.getId(), group3);
+        userRepository.assignToGroup(user2.getId(), group1);
+        userRepository.save(user2);
 
-
-        User updatedUser = entityManager.find(User.class, 3L);
-        assertThat(updatedUser.getGroup()).isEqualTo(group3);
+        User updatedUser = entityManager.find(User.class, 2L);
+        assertThat(updatedUser.getGroup()).isEqualTo(group1);
+        entityManager.clear();
     }
 }

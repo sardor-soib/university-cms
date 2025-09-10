@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Entity
-@Table(name = "schedules", schema = "university_cms")
+@Table(name = "schedules")
 public class Schedule {
 
     @Id
@@ -15,7 +15,7 @@ public class Schedule {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "owner_id", nullable = true)
+    @JoinColumn(name = "owner_id")
     private User owner;
 
     @Column(name = "local_date", nullable = false)

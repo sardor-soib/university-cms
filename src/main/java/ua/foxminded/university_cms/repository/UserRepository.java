@@ -23,6 +23,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByGroup(Group group);
 
+    // Only searches from the beginning of the field
     @Query("""
             SELECT u FROM User u
             WHERE LOWER(u.fullName) LIKE LOWER(CONCAT(:query, '%'))
