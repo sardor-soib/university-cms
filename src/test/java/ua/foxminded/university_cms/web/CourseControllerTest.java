@@ -5,16 +5,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ua.foxminded.university_cms.service.CourseManager;
+import ua.foxminded.university_cms.util.SecurityUtils;
 import ua.foxminded.university_cms.web.dto.CourseDto;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,6 +32,9 @@ class CourseControllerTest {
     @Mock
     private CourseManager courseService;
 
+    @Mock
+    private Authentication authentication;
+
     @BeforeEach
     void setUp() {
         CourseController controller = new CourseController(courseService);
@@ -35,14 +42,34 @@ class CourseControllerTest {
     }
 
     @Test
-    void shouldListAllCourses() throws Exception {
+    void shouldListAllCoursesForAdmin() throws Exception {
         List<CourseDto> courses = List.of(CourseDto.builder().id(1L).name("Mathematics").build());
-        given(courseService.findAll()).willReturn(courses);
 
-        mockMvc.perform(get("/courses"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("course/list"))
-                .andExpect(model().attributeExists("courses"));
+        try (MockedStatic<SecurityUtils> mockedSecurity = mockStatic(SecurityUtils.class)) {
+            mockedSecurity.when(() -> SecurityUtils.isAdminOrStaff(authentication)).thenReturn(true);
+            given(courseService.findAll()).willReturn(courses);
+
+            mockMvc.perform(get("/courses").principal(authentication))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("course/list"))
+                    .andExpect(model().attributeExists("courses"));
+        }
+    }
+
+    @Test
+    void shouldListUserCoursesForStudentOrTeacher() throws Exception {
+        List<CourseDto> courses = List.of(CourseDto.builder().id(1L).name("Mathematics").build());
+
+        try (MockedStatic<SecurityUtils> mockedSecurity = mockStatic(SecurityUtils.class)) {
+            mockedSecurity.when(() -> SecurityUtils.isAdminOrStaff(authentication)).thenReturn(false);
+            mockedSecurity.when(() -> SecurityUtils.getCurrentUserId(authentication)).thenReturn(123L);
+            given(courseService.findByUser(123L)).willReturn(courses);
+
+            mockMvc.perform(get("/courses").principal(authentication))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("course/list"))
+                    .andExpect(model().attributeExists("courses"));
+        }
     }
 
     @Test

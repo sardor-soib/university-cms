@@ -14,12 +14,11 @@ import java.util.Objects;
 
 @Controller
 @RequestMapping("/groups")
-public class GroupController {
+public class GroupController extends BaseController {
 
-    private static final String REDIRECT = "redirect:/groups"; //redirect after create/update/delete
-    private static final String LIST = "group/list"; //groups list page
-    private static final String FORM = "group/form"; //form for update/delete
-    private static final String GROUPS = "groups"; //attributeName
+    private static final String ENTITY_PATH = "/groups";
+    private static final String ENTITY_NAME = "group";
+    private static final String GROUPS = "groups";
 
     private final GroupManager groupService;
 
@@ -33,28 +32,28 @@ public class GroupController {
     @GetMapping
     public String listAllGroups(Model model) {
         model.addAttribute(GROUPS, groupService.findAll());
-        return LIST;
+        return listView(ENTITY_NAME);
     }
 
     @GetMapping("/new")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showCreateForm(Model model) {
-        model.addAttribute("group", GroupDto.builder().build());
-        return FORM;
+        model.addAttribute(ENTITY_NAME, GroupDto.builder().build());
+        return formView(ENTITY_NAME);
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String addGroup(@ModelAttribute GroupDto groupDto) {
         groupService.create(groupDto);
-        return REDIRECT;
+        return redirectTo(ENTITY_PATH);
     }
 
     @GetMapping("/{id}/edit")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String showEditForm(@PathVariable Long id, Model model) {
-        model.addAttribute("group", groupService.findById(id));
-        return FORM;
+        model.addAttribute(ENTITY_NAME, groupService.findById(id));
+        return formView(ENTITY_NAME);
     }
 
     @PostMapping("/{id}")
@@ -64,14 +63,14 @@ public class GroupController {
             throw new IllegalArgumentException("Invalid ID provided");
         }
         groupService.update(id, groupDto);
-        return REDIRECT;
+        return redirectTo(ENTITY_PATH);
     }
 
     @PostMapping("/{id}/delete")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public String delete(@PathVariable Long id) {
         groupService.remove(id);
-        return REDIRECT;
+        return redirectTo(ENTITY_PATH);
     }
 
     @GetMapping("/search")
@@ -85,8 +84,8 @@ public class GroupController {
                 model.addAttribute(GROUPS, groupService.findByStudentCount(Integer.parseInt(query)));
             } else
                 model.addAttribute(GROUPS, List.of());
-            return LIST;
-        }catch (SQLException e){
+            return listView(ENTITY_NAME);
+        } catch (SQLException e) {
             throw new SQLException("Error during search operation", e);
         }
     }

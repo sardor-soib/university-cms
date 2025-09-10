@@ -6,7 +6,7 @@ import ua.foxminded.university_cms.repository.Activity;
 import java.time.LocalTime;
 
 @Entity
-@Table(name = "timeslots", schema = "university_cms")
+@Table(name = "timeslots")
 public class TimeSlot {
 
     @Id
@@ -20,13 +20,14 @@ public class TimeSlot {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "activity", nullable = false)
     private Activity activity;
 
     @Column(name = "room", nullable = false)
     private String room;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
 

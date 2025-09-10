@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/welcome", "/css/**", "/js/**", "/static/js/**", "/favicon.ico", "/webjars/**").permitAll()
                         .requestMatchers("/enrollments/**").hasAnyRole(ADMIN, STAFF)
-                        .requestMatchers("/users/*/courses", "/users/*/schedules").hasAnyRole(STUDENT, TEACHER, ADMIN, STAFF)
+                        .requestMatchers("/courses", "/schedules", "/groups", "/schedules/*/timeslots").hasAnyRole(STUDENT, TEACHER, ADMIN, STAFF)
                         .requestMatchers("/users/**", "/courses/**", "/schedules/**", "/groups/**").hasAnyRole(ADMIN, STAFF)
 
 

@@ -8,10 +8,13 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.*;
+import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.repository.entity.User;
 
+import java.util.HashSet;
 import java.util.List;
 
 @Component
@@ -40,6 +43,7 @@ public class TestDataLoader implements ApplicationRunner {
     }
 
     @Override
+    @Transactional
     public void run(ApplicationArguments args) {
         try {
             logger.info("Starting test data loading...");
@@ -56,17 +60,21 @@ public class TestDataLoader implements ApplicationRunner {
             logger.info("Loading test users data...");
             //master admin
             userRepository.save(User.builder().role(Role.ADMIN).fullName("ADMINISTRATOR").alias("admin").password("admin").email("").build());
-
             userRepository.saveAll(TestDataProvider.getTestUsers());
         }
 
-        List<User> users = userRepository.findAll();
-
+        final List<User> savedUsers = userRepository.findAll();
 
         if (scheduleRepository.count() == 0) {
-            List<Schedule> schedules = TestDataProvider.getTestSchedules(users);
-            logger.info("Loading test schedules data... {}", schedules.size());
-            scheduleRepository.saveAll(schedules);
+            logger.info("Loading test schedules data...");
+            scheduleRepository.saveAll(TestDataProvider.getTestSchedules(savedUsers));
+        }
+
+        final List<Schedule> savedSchedules = scheduleRepository.findAll();
+
+        if (timeSlotRepository.count() == 0) {
+            logger.info("Loading test timeslots data...");
+            timeSlotRepository.saveAll(TestDataProvider.getTestTimeSlots(savedSchedules));
         }
 
         if (groupRepository.count() == 0) {
@@ -77,6 +85,21 @@ public class TestDataLoader implements ApplicationRunner {
         if (courseRepository.count() == 0) {
             logger.info("Loading test courses data...");
             courseRepository.saveAll(TestDataProvider.getTestCourses());
+        }
+        final List<User> students = userRepository.findAllByRole(Role.STUDENT);
+        final List<User> teachers = userRepository.findAllByRole(Role.TEACHER);
+        final List<Course> courses = courseRepository.findAll();
+
+        // For students - enroll in 5 courses
+        for (User student : students) {
+            List<Course> coursesToEnroll = courses.subList(0, Math.min(5, courses.size()));
+            student.setCourses(new HashSet<>(coursesToEnroll));
+        }
+
+        // For teachers - enroll in 3 courses
+        for (User teacher : teachers) {
+            List<Course> coursesToEnroll = courses.subList(0, Math.min(3, courses.size()));
+            teacher.setCourses(new HashSet<>(coursesToEnroll));
         }
     }
 }

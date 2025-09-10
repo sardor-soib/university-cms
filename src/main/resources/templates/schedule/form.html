@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"
+      layout:decorate="~{fragments/layout(title=${schedule.id != null ? 'Edit Schedule' : 'Add New Schedule'})}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<div class="container mt-5 content" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <div class="card-body">
+            <h2 class="mb-4 fw-bold" th:text="${schedule.id != null ? 'Edit Schedule' : 'Add New Schedule'}"></h2>
+
+            <form method="post"
+                  th:action="${schedule.id} != null ? @{/schedules/{id}(id=${schedule.id})} : @{/schedules}"
+                  th:object="${schedule}">
+
+                <!-- Schedule Owner -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Schedule Owner ID</label>
+                    <input class="form-control" placeholder="Enter user ID" required th:field="*{ownerId}"
+                           type="number"/>
+                </div>
+
+                <!-- Schedule Date -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Schedule Date</label>
+                    <input class="form-control" required th:field="*{localDate}" type="date"/>
+                </div>
+
+                <!-- Delimiter -->
+                <hr class="my-4" th:if="${schedule.id != null}">
+
+                <!-- Timeslots Section -->
+                <div class="mt-4" th:if="${schedule.id != null}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Timeslots for this Schedule</h5>
+                        <a class="btn btn-primary btn-sm" th:href="@{/schedules/{id}/timeslots(id=${schedule.id})}">Manage
+                            Timeslots</a>
+                    </div>
+
+                    <div class="border rounded p-3 bg-light">
+                        <div th:if="${timeslots != null and !timeslots.isEmpty()}">
+                            <div class="row mb-2" th:each="timeslot : ${timeslots}">
+                                <div class="col-md-3" th:text="${timeslot.startTime + ' - ' + timeslot.endTime}"></div>
+                                <div class="col-md-3" th:text="${timeslot.room}"></div>
+                                <div class="col-md-3" th:text="${timeslot.activity}"></div>
+                                <div class="col-md-3">
+                                    <span class="badge bg-success">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-muted text-center" th:if="${timeslots == null or timeslots.isEmpty()}">
+                            No timeslots associated with this schedule.
+                        </div>
+                    </div>
+                </div>
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2 pt-4">
+                    <a class="btn btn-secondary" th:href=" @{/schedules}">Cancel</a>
+                    <button class="btn btn-success" type="submit">
+                        <span th:text="${schedule.id != null ? 'Update Schedule' : 'Create Schedule'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+</body>
+</html>

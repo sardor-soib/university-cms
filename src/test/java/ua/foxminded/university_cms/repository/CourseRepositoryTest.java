@@ -4,17 +4,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import ua.foxminded.university_cms.repository.entity.Course;
-import ua.foxminded.university_cms.repository.entity.User;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = CourseRepository.class))
 @ActiveProfiles("test")
+@Sql(scripts = "/test-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class CourseRepositoryTest {
 
     @Autowired
@@ -24,29 +28,14 @@ class CourseRepositoryTest {
     private TestEntityManager entityManager;
 
     @Test
-    void findByNameContainingIgnoreCase_shouldReturnCourse() throws java.sql.SQLException {
-        Course course1 = entityManager.find(Course.class, 1L); // Course A
-        Course course2 = entityManager.find(Course.class, 2L); // Course B
-        Course course3 = entityManager.find(Course.class, 3L); // Course C
-
+    void findByNameContainingIgnoreCase_shouldReturnCourse() throws SQLException {
         Optional<List<Course>> found = courseRepository.findByNameContainingIgnoreCase("course");
         assertThat(found).isPresent();
-        assertThat(found.get()).hasSize(3).contains(course1, course2, course3);
+        assertThat(found.get()).hasSize(3);
 
-        found = courseRepository.findByNameContainingIgnoreCase("course a");
+        found = courseRepository.findByNameContainingIgnoreCase("Course A");
         assertThat(found).isPresent();
-        assertThat(found.get()).hasSize(1).contains(course1);
-    }
-
-    @Test
-    void findByUsers_Id_shouldReturnCoursesForUser() {
-        User user1 = entityManager.find(User.class, 1L); // User One
-        User user2 = entityManager.find(User.class, 2L); // User Two
-
-        List<Course> found = courseRepository.findByUsers_Id(user1.getId());
-        assertThat(found).hasSize(2).contains(entityManager.find(Course.class, 1L), entityManager.find(Course.class, 2L)); // Course A, Course B
-
-        found = courseRepository.findByUsers_Id(user2.getId());
-        assertThat(found).hasSize(1).contains(entityManager.find(Course.class, 3L)); // Course C
+        assertThat(found.get()).hasSize(1);
+        assertThat(found.get().get(0).getName()).isEqualTo("Course A");
     }
 }

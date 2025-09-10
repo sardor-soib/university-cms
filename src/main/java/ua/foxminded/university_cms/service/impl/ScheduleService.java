@@ -6,17 +6,20 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ua.foxminded.university_cms.repository.ScheduleRepository;
+import ua.foxminded.university_cms.repository.TimeSlotRepository;
 import ua.foxminded.university_cms.repository.entity.Schedule;
 import ua.foxminded.university_cms.service.Schedulable;
 import ua.foxminded.university_cms.service.ScheduleManager;
 import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.service.exception.ResourceNotFoundException;
-import ua.foxminded.university_cms.service.exception.ServiceException;
 import ua.foxminded.university_cms.service.mapper.ScheduleMapper;
+import ua.foxminded.university_cms.service.mapper.TimeSlotMapper;
 import ua.foxminded.university_cms.web.dto.ScheduleDto;
+import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,14 +29,18 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     private static final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
     ScheduleRepository scheduleRepository;
+    TimeSlotRepository timeSlotRepository;
     ScheduleMapper scheduleMapper;
     TimeSlotManager timeSlotService;
+    TimeSlotMapper timeSlotMapper;
 
     @Autowired
-    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleMapper scheduleMapper, TimeSlotManager timeSlotService) {
+    public ScheduleService(ScheduleRepository scheduleRepository, TimeSlotRepository timeSlotRepository, ScheduleMapper scheduleMapper, TimeSlotManager timeSlotService, TimeSlotMapper timeSlotMapper) {
         this.scheduleRepository = scheduleRepository;
+        this.timeSlotRepository = timeSlotRepository;
         this.scheduleMapper = scheduleMapper;
         this.timeSlotService = timeSlotService;
+        this.timeSlotMapper = timeSlotMapper;
     }
 
     @Override
@@ -43,51 +50,83 @@ public class ScheduleService implements Schedulable, ScheduleManager {
     }
 
     @Override
-    public ScheduleDto create(@NotNull ScheduleDto scheduleDto) {
+    public ScheduleDto create(@NotNull ScheduleDto scheduleDto, @NotNull List<TimeSlotDto> timeSlots) {
         logger.info("Creating schedule for owner {}", scheduleDto.ownerId());
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
-        scheduleRepository.save(schedule);
-        return scheduleDto;
+        Schedule savedSchedule = scheduleRepository.save(schedule);
+
+        timeSlots.forEach(timeSlotDto -> {
+            if (timeSlotDto.id() == null) {
+                timeSlotService.create(timeSlotDto);
+            } else {
+                timeSlotService.update(timeSlotDto.id(), timeSlotDto);
+            }
+        });
+        return scheduleMapper.toDto(savedSchedule);
+    }
+
+    @Override
+    public ScheduleDto findById(@NotNull Long id) {
+        logger.info("Getting schedule by id {}", id);
+        Optional<Schedule> schedule = scheduleRepository.findById(id);
+        return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
+    }
+
+    public List<ScheduleDto> findByFilter(Long userId, @NotNull String viewType, @NotNull String date) {
+        boolean isMonth = "month".equals(viewType);
+        YearMonth yearMonth = YearMonth.parse(date, DateTimeFormatter.ISO_LOCAL_DATE);
+
+        if (userId == null) {
+            return isMonth ? findByMonth(yearMonth) : findByDay(date);
+        } else {
+            return isMonth ? findByOwnerAndMonth(userId, yearMonth) : List.of(findByOwnerAndDay(userId, date));
+        }
     }
 
     @Override
     public List<ScheduleDto> findByOwnerId(@NotNull Long ownerId) {
         logger.info("Getting schedules for owner {}", ownerId);
-        Optional<List<Schedule>> schedules = scheduleRepository.findByOwnerId(ownerId);
-        return schedules.map(scheduleMapper::toDtoList).orElseGet(List::of);
+        List<Schedule> schedules = scheduleRepository.findByOwnerId(ownerId);
+        return scheduleMapper.toDtoList(schedules);
     }
 
     @Override
-    public ScheduleDto findScheduleForDay(@NotNull Long ownerId, @NotNull String localDate) throws ServiceException {
-        try {
-            logger.info("Getting schedule for owner {}, date {}", ownerId, localDate);
-            Optional<Schedule> schedule = scheduleRepository.findByOwnerAndDate(ownerId, LocalDate.parse(localDate));
-            return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
-        } catch (SQLException e) {
-            throw new ServiceException("Failed to fetch schedule for owner %d on date %s".formatted(ownerId, localDate), e);
-        }
+    public List<ScheduleDto> findByDay(@NotNull String localDate) {
+        logger.info("Getting schedules for date {}", localDate);
+        List<Schedule> schedules = scheduleRepository.findByLocalDate(LocalDate.parse(localDate));
+        return scheduleMapper.toDtoList(schedules);
     }
 
     @Override
-    public List<ScheduleDto> findScheduleForMonth(
-            @NotNull Long ownerId,
-            @NotNull String startDate,
-            @NotNull String endDate) throws ServiceException {
-        try {
-            logger.info("Getting monthly schedule for owner {}, between dates {} and {}", ownerId, startDate, endDate);
-            List<Schedule> schedules = scheduleRepository
-                    .findByOwnerAndMonth(ownerId, LocalDate.parse(startDate), LocalDate.parse(endDate));
-            return scheduleMapper.toDtoList(schedules);
-        } catch (SQLException e) {
-            throw new ServiceException("Failed to fetch monthly schedule for owner %d between dates %s and %s"
-                    .formatted(ownerId, startDate, endDate), e);
-        }
+    public ScheduleDto findByOwnerAndDay(@NotNull Long ownerId, @NotNull String localDate) {
+        logger.info("Getting schedule for owner {} on date {}", ownerId, localDate);
+        Optional<Schedule> schedule = scheduleRepository.findByOwnerIdAndLocalDate(ownerId, LocalDate.parse(localDate));
+        return schedule.map(scheduleMapper::toDto).orElse(ScheduleDto.builder().build());
+    }
+
+    @Override
+    public List<ScheduleDto> findByMonth(@NotNull YearMonth yearMonth) {
+        logger.info("Getting schedules for month {}", yearMonth);
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.atEndOfMonth();
+        List<Schedule> schedules = scheduleRepository.findByLocalDateBetween(startDate, endDate);
+        return scheduleMapper.toDtoList(schedules);
+    }
+
+    @Override
+    public List<ScheduleDto> findByOwnerAndMonth(@NotNull Long ownerId, @NotNull YearMonth yearMonth) {
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.atEndOfMonth();
+        logger.info("Getting schedules for owner {} between {} and {}", ownerId, startDate, endDate);
+        List<Schedule> schedules = scheduleRepository.findByOwnerIdAndLocalDateBetween(ownerId, startDate, endDate);
+        return scheduleMapper.toDtoList(schedules);
     }
 
     @Override
     public List<ScheduleDto> findAll() {
         logger.info("Getting all schedules");
-        return scheduleMapper.toDtoList(scheduleRepository.findAll());
+        List<Schedule> schedules = scheduleRepository.findAll();
+        return scheduleMapper.toDtoList(schedules);
     }
 
     @Override
@@ -97,12 +136,16 @@ public class ScheduleService implements Schedulable, ScheduleManager {
             throw new ResourceNotFoundException("Schedule not found for owner " + id);
         }
         Schedule schedule = scheduleMapper.toEntity(scheduleDto);
-        scheduleRepository.save(schedule);
-        return scheduleDto;
+        schedule.setId(id);
+        Schedule savedSchedule = scheduleRepository.save(schedule);
+        return scheduleMapper.toDto(savedSchedule);
     }
 
     @Override
     public void remove(@NotNull Long id) {
+        if (!isExists(id)) {
+            throw new ResourceNotFoundException("Schedule not found for owner " + id);
+        }
         logger.info("Removing schedule for owner {}", id);
         scheduleRepository.deleteById(id);
     }

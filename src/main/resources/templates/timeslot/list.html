@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{fragments/layout(title='Time Slots')}"
+      xmlns="http://www.w3.org/1999/html"
+      xmlns:layout="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.thymeleaf.org">
+
+
+<body>
+<main class="container mt-4 content" layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>
+            <a class="text-decoration-none text-dark"
+               th:href="@{/schedules/{id}/timeslots(id=${scheduleId})}">Schedule for [[${schedule.localDate}]]</a>
+        </h1>
+        <a class="btn btn-success" sec:authorize="hasAnyRole('ADMIN', 'STAFF')"
+           th:href="@{/schedules/{id}/timeslots/new(id=${scheduleId})}">Add Timeslot</a>
+    </div>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Activity</th>
+            <th>Room</th>
+            <th sec:authorize="hasAnyRole('ADMIN', 'STAFF')">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="timeslot : ${timeslots}">
+            <td th:text="${timeslot.startTime}"></td>
+            <td th:text="${timeslot.endTime}"></td>
+            <td th:text="${timeslot.activity}"></td>
+            <td th:text="${timeslot.room}"></td>
+            <td class="d-flex gap-2" sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/schedules/{sid}/timeslots/{id}/edit(sid=${scheduleId}, id=${timeslot.id})}">Edit</a>
+                <form method="post"
+                      style="display: inline;"
+                      th:action="@{/schedules/{sid}/timeslots/{id}/delete(sid=${scheduleId}, id=${timeslot.id})}">
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this timeslot?')"
+                            type="submit">Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-secondary" onclick="history.back()">← Back</button>
+    </div>
+</main>
+</body>
+</html>

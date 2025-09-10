@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.university_cms.repository.TimeSlotRepository;
 import ua.foxminded.university_cms.repository.entity.TimeSlot;
 import ua.foxminded.university_cms.service.TimeSlotManager;
@@ -12,7 +13,6 @@ import ua.foxminded.university_cms.service.mapper.TimeSlotMapper;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class TimeSlotService implements TimeSlotManager {
@@ -29,6 +29,12 @@ public class TimeSlotService implements TimeSlotManager {
     }
 
     @Override
+    public boolean isExists(@NotNull Long id) {
+        logger.info("Checking if time slot exists for ID {}", id);
+        return timeSlotRepository.existsById(id);
+    }
+
+    @Override
     public TimeSlotDto findById(@NotNull Long id) {
         logger.info("Getting time slot by ID {}", id);
         return timeSlotRepository.findById(id)
@@ -38,8 +44,10 @@ public class TimeSlotService implements TimeSlotManager {
     @Override
     public List<TimeSlotDto> findByScheduleId(@NotNull Long scheduleId) {
         logger.info("Getting time slots for schedule ID {}", scheduleId);
-        Optional<List<TimeSlot>> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
-        return timeSlots.map(timeSlotMapper::toDtoList).orElseGet(List::of);
+        timeSlotRepository.flush();
+        List<TimeSlot> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
+        logger.info("Found {} timeslots for schedule {}", timeSlots.size(), scheduleId);
+        return timeSlotMapper.toDtoList(timeSlots);
     }
 
     @Override
@@ -63,6 +71,7 @@ public class TimeSlotService implements TimeSlotManager {
         return timeSlotMapper.toDto(timeSlotRepository.save(timeSlot));
     }
 
+    @Transactional
     public void remove(@NotNull Long id) {
         logger.info("Removing time slot with ID {}", id);
         timeSlotRepository.deleteById(id);

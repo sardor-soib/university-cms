@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "users", schema = "university_cms")
+@Table(name = "users")
 public class User {
 
     @Id
@@ -139,6 +139,10 @@ public class User {
 
     public Set<Course> getCourses() {
         return courses;
+    }
+
+    public void setCourses(Set<Course> courses) {
+        this.courses = courses;
     }
 
     public void addCourse(Course course) {

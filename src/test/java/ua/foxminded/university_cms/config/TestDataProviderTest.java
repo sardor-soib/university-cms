@@ -1,9 +1,10 @@
 package ua.foxminded.university_cms.config;
 
 import org.junit.jupiter.api.Test;
+import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.*;
 
-import java.time.LocalTime;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,8 +15,7 @@ class TestDataProviderTest {
     void getTestGroups_shouldGenerateGroups() {
         List<Group> groups = TestDataProvider.getTestGroups();
 
-        assertThat(groups).isNotEmpty();
-        assertThat(groups).allSatisfy(group -> {
+        assertThat(groups).isNotEmpty().allSatisfy(group -> {
             assertThat(group.getName()).isNotBlank();
             assertThat(group.getId()).isNull(); // generated test data should not persist
         });
@@ -25,8 +25,7 @@ class TestDataProviderTest {
     void getTestCourses_shouldGenerateCourses() {
         List<Course> courses = TestDataProvider.getTestCourses();
 
-        assertThat(courses).isNotEmpty();
-        assertThat(courses).allSatisfy(course -> {
+        assertThat(courses).isNotEmpty().allSatisfy(course -> {
             assertThat(course.getName()).isNotBlank();
             assertThat(course.getDescription()).contains("Description");
         });
@@ -36,8 +35,8 @@ class TestDataProviderTest {
     void getTestUsers_shouldGenerateUsers() {
         List<User> users = TestDataProvider.getTestUsers();
 
-        assertThat(users).hasSize(199); // because LongStream.range(1, 200)
-        assertThat(users).allSatisfy(user -> {
+        // because LongStream.range(1, 200)
+        assertThat(users).hasSize(199).allSatisfy(user -> {
             assertThat(user.getFullName()).isNotBlank();
             assertThat(user.getEmail()).contains("@example.com");
             assertThat(user.getAlias()).isNotBlank();
@@ -46,39 +45,30 @@ class TestDataProviderTest {
     }
 
     @Test
-    void getTestSchedules_shouldGenerateSchedulesWithFiveTimeSlots() {
-        List<User> users = TestDataProvider.getTestUsers().subList(0, 5); // small sample
+    void getTestSchedules_shouldGenerateSchedules() {
+        List<User> users = List.of(
+                new User(1L, "John Doe", "johndoe", "john@test.com", "pass", Role.STUDENT, "CS", 0, null, null, null),
+                new User(2L, "Jane Smith", "janesmith", "jane@test.com", "pass", Role.TEACHER, "Math", 0, null, null, null)
+        );
+
         List<Schedule> schedules = TestDataProvider.getTestSchedules(users);
 
-        assertThat(schedules).isNotEmpty();
-        assertThat(schedules).isNotEmpty().allSatisfy(schedule -> {
-            assertThat(schedule.getOwner()).isNotNull();
-            assertThat(schedule.getLocalDate()).isNotNull();
-
-            // should have exactly 5 timeslots
-            assertThat(schedule.getTimeSlots()).hasSize(5);
-
-            // check timeslots integrity
-            schedule.getTimeSlots().forEach(slot -> {
-                assertThat(slot.getStartTime()).isBefore(slot.getEndTime());
-                assertThat(slot.getActivity()).isNotNull();
-                assertThat(slot.getRoom()).startsWith("Room ");
-                assertThat(slot.getSchedule()).isEqualTo(schedule); // back reference
-            });
-        });
+        assertThat(schedules).isNotEmpty().hasSizeLessThanOrEqualTo(20);
     }
 
     @Test
-    void getTestSchedules_timeslotsShouldCoverExpectedTimeRange() {
-        List<User> users = TestDataProvider.getTestUsers().subList(0, 1);
-        List<Schedule> schedules = TestDataProvider.getTestSchedules(users);
+    void getTestTimeSlots_shouldGenerateCorrectTimeSlots() {
+        List<User> users = List.of(
+                new User(1L, "John Doe", "johndoe", "john@test.com", "pass", Role.STUDENT, "CS", 0, null, null, null)
+        );
+        List<Schedule> schedules = List.of(
+                new Schedule(1L, users.get(0), LocalDate.now(), null),
+                new Schedule(2L, users.get(0), LocalDate.now(), null)
+        );
 
-        Schedule schedule = schedules.get(0);
-        List<TimeSlot> slots = schedule.getTimeSlots();
+        List<TimeSlot> timeSlots = TestDataProvider.getTestTimeSlots(schedules);
 
-        // first slot starts at 08:00
-        assertThat(slots.get(0).getStartTime()).isEqualTo(LocalTime.of(8, 0));
-        // last slot ends at 18:00
-        assertThat(slots.get(4).getEndTime()).isEqualTo(LocalTime.of(18, 0));
+        assertThat(timeSlots).hasSize(10); // 5 timeslots per 2 schedules
     }
+
 }

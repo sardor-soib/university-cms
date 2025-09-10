@@ -11,13 +11,13 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface TimeSlotMapper {
 
-    @Mapping(target = "scheduleId", source = "schedule.id")
-    TimeSlotDto toDto(@NotNull TimeSlot timeSlot);
+    @Mapping(target = "schedule.id", source = "scheduleId")
+    TimeSlot toEntity(TimeSlotDto dto);
 
-    @Mapping(target = "schedule", ignore = true)
-    TimeSlot toEntity(@NotNull TimeSlotDto dto);
+    @Mapping(target = "scheduleId", source = "schedule.id")
+    TimeSlotDto toDto(TimeSlot entity);
 
     List<TimeSlotDto> toDtoList(@NotNull List<TimeSlot> timeSlots);
 
-    List<TimeSlot> toEntityList(@NotNull List<TimeSlotDto> dtos);
+    List<TimeSlot> toEntityList(@NotNull List<TimeSlotDto> timeSlots);
 }

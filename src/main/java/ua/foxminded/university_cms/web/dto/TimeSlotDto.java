@@ -1,6 +1,5 @@
 package ua.foxminded.university_cms.web.dto;
 
-
 public record TimeSlotDto(
         Long id,
         String startTime,
@@ -8,7 +7,6 @@ public record TimeSlotDto(
         String activity,
         String room,
         Long scheduleId
-
 ) {
 
     public static TimeSlotDto.Builder builder() {
@@ -16,12 +14,12 @@ public record TimeSlotDto(
     }
 
     public static class Builder {
+        Long scheduleId;
         private Long id;
         private String startTime;
         private String endTime;
         private String activity;
         private String room;
-        private Long scheduleId;
 
         public TimeSlotDto.Builder id(Long id) {
             this.id = id;

@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Entity
-@Table(name = "schedules", schema = "university_cms")
+@Table(name = "schedules")
 public class Schedule {
 
     @Id
@@ -15,18 +15,16 @@ public class Schedule {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "owner_id", nullable = true)
+    @JoinColumn(name = "owner_id")
     private User owner;
 
     @Column(name = "local_date", nullable = false)
     private LocalDate localDate;
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    // foreign key in timeslots table
+    @OneToMany(mappedBy = "schedule", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<TimeSlot> timeSlots;
 
     public Schedule() {
-
     }
 
     public Schedule(Long id, User owner, LocalDate localDate, List<TimeSlot> timeSlots) {

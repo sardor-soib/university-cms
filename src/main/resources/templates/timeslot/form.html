@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"
+      layout:decorate="~{fragments/layout(title=${timeslot.id != null ? 'Edit Timeslot' : 'Add New Timeslot'})}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<div class="container mt-5 content" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <div class="card-body">
+            <h2 class="mb-4 fw-bold" th:text="${timeslot.id != null ? 'Edit Timeslot' : 'Add New Timeslot'}"></h2>
+
+            <form method="post"
+                  th:action="${timeslot.id} != null ? @{/schedules/{sid}/timeslots/{id}(sid=${scheduleId}, id=${timeslot.id})} : @{/schedules/{sid}/timeslots(sid=${scheduleId})}"
+                  th:object="${timeslot}">
+
+                <!-- Start Time -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Start Time</label>
+                    <input class="form-control" required th:field="*{startTime}" type="time"/>
+                </div>
+
+                <!-- End Time -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">End Time</label>
+                    <input class="form-control" required th:field="*{endTime}" type="time"/>
+                </div>
+
+                <!-- Room -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Room</label>
+                    <input class="form-control" placeholder="Enter room number" required th:field="*{room}"
+                           type="text"/>
+                </div>
+
+                <!-- Activity -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Activity</label>
+                    <select class="form-control" required th:field="*{activity}">
+                        <option value="">Select Activity</option>
+                        <option value="LECTURE">Lecture</option>
+                        <option value="SEMINAR">Seminar</option>
+                        <option value="LABORATORY">Laboratory</option>
+                        <option value="EXAM">Exam</option>
+                        <option value="FREE_TIME">Free Time</option>
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-secondary" th:href="@{/schedules/{id}/timeslots(id=${scheduleId})}">Cancel</a>
+                    <button class="btn btn-success" type="submit">
+                        <span th:text="${timeslot.id != null ? 'Update Timeslot' : 'Create Timeslot'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

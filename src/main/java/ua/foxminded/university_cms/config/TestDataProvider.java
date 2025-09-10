@@ -94,35 +94,32 @@ public class TestDataProvider {
     static List<Schedule> getTestSchedules(List<User> users) {
         logger.info("Generating test schedules with timeslots");
 
-        return IntStream.range(0, Math.min(users.size() * 2, 20)) // up to 20
+        return IntStream.range(0, Math.min(users.size() * 2, 20))
                 .mapToObj(i -> {
                     User owner = i < users.size() ? users.get(i) : users.get(i - users.size());
-
-                    Schedule schedule = new Schedule(
-                            null,
-                            owner,
-                            LocalDate.now(),
-                            new ArrayList<>()
-                    );
-
-                    // Generate 5 timeslots for this schedule
-                    IntStream.range(0, 5).forEach(slotIndex -> {
-                        LocalTime startTime = LocalTime.of(8 + slotIndex * 2, 0);
-
-                        TimeSlot slot = new TimeSlot(
-                                null,
-                                startTime,
-                                startTime.plusHours(2),
-                                Activity.values()[random.nextInt(Activity.values().length)],
-                                "Room " + (100 + random.nextInt(50)),
-                                schedule // link back
-                        );
-
-                        schedule.getTimeSlots().add(slot);
-                    });
-
-                    return schedule;
+                    return new Schedule(null, owner, LocalDate.now(), new ArrayList<>());
                 })
                 .toList();
+    }
+
+    static List<TimeSlot> getTestTimeSlots(List<Schedule> schedules) {
+        logger.info("Generating test timeslots for schedules");
+
+        List<TimeSlot> allTimeSlots = new ArrayList<>();
+
+        for (Schedule schedule : schedules) {
+            List<TimeSlot> scheduleTimeSlots = IntStream.range(0, 5)
+                    .mapToObj(j -> {
+                        LocalTime startTime = LocalTime.of(9, 0).plusMinutes(j * 90L);
+                        LocalTime endTime = startTime.plusMinutes(90);
+                        Activity activity = Activity.FREE_TIME;
+                        String room = "0";
+
+                        return new TimeSlot(null, startTime, endTime, activity, room, schedule);
+                    })
+                    .toList();
+            allTimeSlots.addAll(scheduleTimeSlots);
+        }
+        return allTimeSlots;
     }
 }

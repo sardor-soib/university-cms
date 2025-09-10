@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" layout:decorate="~{fragments/layout}"
+<html lang="en" layout:decorate="~{fragments/layout(title='Courses')}"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       xmlns:th="http://www.thymeleaf.org">
@@ -20,7 +20,7 @@
         </h1>
 
         <div class="d-flex gap-2">
-            <!-- Search form -->
+            <!-- Search form.html -->
             <form class="d-flex" method="get" th:action="@{/courses/search}">
                 <div class="input-group">
                     <input class="form-control" name="query" placeholder="Search courses..."

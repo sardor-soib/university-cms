@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS timeslots (
     room VARCHAR(50) NOT NULL,
     schedule_id BIGINT NOT NULL,
     CONSTRAINT fk_timeslots_schedule
-        FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id)
+        FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id) ON DELETE CASCADE
 );
 
 -- Users-Courses join table
