@@ -22,6 +22,7 @@ public class UserController extends BaseController {
 
     private static final String ENTITY_NAME = "user";
     private static final String USERS = "users";
+    private static final String USERS_PATH = "/users"; //redirect to /users
 
     private final UserService userService;
     private final CourseService courseService;
@@ -81,7 +82,7 @@ public class UserController extends BaseController {
     @PreAuthorize("hasRole('ADMIN')")
     public String addUser(@ModelAttribute(ENTITY_NAME) UserDto userDto) {
         userService.create(userDto);
-        return redirectTo(USERS);
+        return redirectTo(USERS_PATH);
     }
 
     @GetMapping("/{id}/edit")
@@ -98,22 +99,22 @@ public class UserController extends BaseController {
             throw new IllegalArgumentException("Invalid ID provided");
         }
         userService.update(id, userDto);
-        return redirectTo(USERS);
+        return redirectTo(USERS_PATH);
     }
 
     @PostMapping("/{id}/delete")
     @PreAuthorize("hasRole('ADMIN')")
     public String delete(@PathVariable Long id) {
         userService.remove(id);
-        return redirectTo(USERS);
+        return redirectTo(USERS_PATH);
     }
 
     @GetMapping("/search")
     public String searchUsers(@RequestParam(required = false) String query, Model model) {
         if (query == null || query.isBlank()) {
-            model.addAttribute("users", userService.findAll());
+            model.addAttribute(USERS, userService.findAll());
         } else {
-            model.addAttribute("users", userService.findByKeyFieldsContaining(query));
+            model.addAttribute(USERS, userService.findByKeyFieldsContaining(query));
         }
         return listView(ENTITY_NAME);
     }
