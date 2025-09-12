@@ -5,6 +5,8 @@ import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import ua.foxminded.university_cms.repository.entity.Course;
 import ua.foxminded.university_cms.repository.entity.Group;
 import ua.foxminded.university_cms.repository.entity.Schedule;
@@ -17,24 +19,36 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring", builder = @Builder)
-public interface UserMapper {
+public abstract class UserMapper {
+
+    @Autowired
+    protected PasswordEncoder passwordEncoder;
 
     @Mapping(target = "scheduleId", source = "schedule.id")
     @Mapping(target = "groupId", source = "group.id")
     @Mapping(target = "courses", source = "courses", qualifiedByName = "coursesToIds")
-    UserDto toDto(User user);
+    public abstract UserDto toDto(User user);
 
     @Mapping(target = "schedule", source = "scheduleId", qualifiedByName = "idToSchedule")
     @Mapping(target = "group", source = "groupId", qualifiedByName = "idToGroup")
     @Mapping(target = "courses", source = "courses", qualifiedByName = "idsToCourses")
-    User toEntity(UserDto userDto);
+    @Mapping(target = "password", source = "password", qualifiedByName = "encodePassword")
+    public abstract User toEntity(UserDto userDto);
 
-    List<UserDto> toDtoList(@NotNull List<User> users);
+    public abstract List<UserDto> toDtoList(@NotNull List<User> users);
 
-    List<User> toEntityList(@NotNull List<UserDto> userDtos);
+    public abstract List<User> toEntityList(@NotNull List<UserDto> userDtos);
+
+    @Named("encodePassword")
+    protected String encodePassword(String password) {
+        if (password == null || password.isEmpty()) {
+            return password;
+        }
+        return passwordEncoder.encode(password);
+    }
 
     @Named("coursesToIds")
-    default Set<Long> coursesToIds(Set<Course> courses) {
+    protected Set<Long> coursesToIds(Set<Course> courses) {
         if (courses == null) {
             return new HashSet<>();
         }
@@ -44,7 +58,7 @@ public interface UserMapper {
     }
 
     @Named("idsToCourses")
-    default Set<Course> idsToCourses(Set<Long> courseIds) {
+    protected Set<Course> idsToCourses(Set<Long> courseIds) {
         if (courseIds == null) {
             return new HashSet<>();
         }
@@ -58,7 +72,7 @@ public interface UserMapper {
     }
 
     @Named("idToSchedule")
-    default Schedule idToSchedule(Long scheduleId) {
+    protected Schedule idToSchedule(Long scheduleId) {
         if (scheduleId == null) {
             return null;
         }
@@ -68,7 +82,7 @@ public interface UserMapper {
     }
 
     @Named("idToGroup")
-    default Group idToGroup(Long groupId) {
+    protected Group idToGroup(Long groupId) {
         if (groupId == null) {
             return null;
         }

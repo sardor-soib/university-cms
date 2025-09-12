@@ -6,7 +6,7 @@ public enum Activity {
     LABORATORY("Laboratory"),
     EXAM("Exam"),
     SEMINAR("Seminar"),
-    FREE_TIME("Free Time");
+    FREE_TIME("Free Time"); //default activity for new timeslots
 
     private final String activityName;
 

@@ -22,6 +22,7 @@ public class Schedule {
     private LocalDate localDate;
 
     @OneToMany(mappedBy = "schedule", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OrderBy("startTime ASC")
     private List<TimeSlot> timeSlots;
 
     public Schedule() {

@@ -3,17 +3,19 @@ package ua.foxminded.university_cms.web;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import ua.foxminded.university_cms.service.ScheduleManager;
 import ua.foxminded.university_cms.service.TimeSlotManager;
 import ua.foxminded.university_cms.web.dto.TimeSlotDto;
 
 @Controller
-@RequestMapping
 public class TimeSlotController extends BaseController {
 
     private static final String ENTITY_NAME = "timeslot";
-    private static final String SCHEDULE_TIMESLOTS_PATH = "/schedules/%d/timeslots";
+    private static final String SCHEDULE_TIMESLOTS_PATH = "/schedules/%d/timeslots"; //timeslots managed via schedules
     private static final String SCHEDULE_ID = "scheduleId";
 
     private final TimeSlotManager timeSlotService;
@@ -23,12 +25,6 @@ public class TimeSlotController extends BaseController {
     public TimeSlotController(TimeSlotManager timeSlotService, ScheduleManager scheduleService) {
         this.timeSlotService = timeSlotService;
         this.scheduleService = scheduleService;
-    }
-
-    @GetMapping("/timeslots")
-    public String listAll(Model model) {
-        model.addAttribute(ENTITY_NAME, timeSlotService.findAll());
-        return listView(ENTITY_NAME);
     }
 
     @GetMapping("/schedules/{scheduleId}/timeslots")

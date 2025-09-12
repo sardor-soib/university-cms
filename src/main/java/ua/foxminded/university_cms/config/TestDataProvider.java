@@ -2,6 +2,7 @@ package ua.foxminded.university_cms.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import ua.foxminded.university_cms.repository.Activity;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.*;
@@ -56,9 +57,9 @@ public class TestDataProvider {
                 .map(name -> new Course(null, name, "Description for " + name)).toList();
     }
 
-    static List<User> getTestUsers() {
+    static List<User> getTestUsers(PasswordEncoder passwordEncoder) {
         logger.info("Generating test users data");
-        return new ArrayList<>(LongStream.range(1, 200).mapToObj(i -> {
+        return new ArrayList<>(LongStream.range(1, 200).mapToObj(i -> { //200 test users
             String fullName = firstNames[random.nextInt(20)] + " " + lastNames[random.nextInt(20)];
             Role role = Role.getRandomRole();
             return new User(
@@ -66,18 +67,18 @@ public class TestDataProvider {
                     fullName,
                     generateAlias(fullName, i),
                     generateEmail(fullName, i),
-                    "Password" + i,
+                    passwordEncoder.encode("Password" + i),
                     role,
                     "Major",
                     0,
-                    null,
+                    null, //setting schedule and enrollments implemented separately
                     null,
                     null
             );
         }).toList());
     }
 
-
+    //generating alias from full name and id as John Doe -> johdoe + id
     static String generateAlias(String name, Long i) {
         String[] parts = name.toLowerCase().split(" ");
         String alias = parts[0].substring(0, Math.min(3, parts[0].length()));
@@ -91,6 +92,7 @@ public class TestDataProvider {
         return name.toLowerCase().replaceAll("[^a-z]", "_") + i + "@example.com";
     }
 
+    //test schedules with empty timeslots and current datetime
     static List<Schedule> getTestSchedules(List<User> users) {
         logger.info("Generating test schedules with timeslots");
 
@@ -102,6 +104,7 @@ public class TestDataProvider {
                 .toList();
     }
 
+    //test timeslots with time range from 9:00, sorted by start time
     static List<TimeSlot> getTestTimeSlots(List<Schedule> schedules) {
         logger.info("Generating test timeslots for schedules");
 

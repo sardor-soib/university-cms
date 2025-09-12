@@ -16,6 +16,7 @@ public enum Role {
         this.roleName = roleName;
     }
 
+    //for test user creation
     public static Role getRandomRole() {
         String[] roles = {"ADMIN", "STUDENT", "TEACHER", "STAFF"};
         return Role.valueOf(roles[random.nextInt(4)]);

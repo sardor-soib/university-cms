@@ -45,7 +45,7 @@ public class TimeSlotService implements TimeSlotManager {
     public List<TimeSlotDto> findByScheduleId(@NotNull Long scheduleId) {
         logger.info("Getting time slots for schedule ID {}", scheduleId);
         timeSlotRepository.flush();
-        List<TimeSlot> timeSlots = timeSlotRepository.findByScheduleId(scheduleId);
+        List<TimeSlot> timeSlots = timeSlotRepository.findByScheduleIdOrderByStartTimeAsc(scheduleId);
         logger.info("Found {} timeslots for schedule {}", timeSlots.size(), scheduleId);
         return timeSlotMapper.toDtoList(timeSlots);
     }
