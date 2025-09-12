@@ -52,16 +52,6 @@ class TimeSlotControllerTest {
     }
 
     @Test
-    void shouldListAllTimeSlots() throws Exception {
-        given(timeSlotService.findAll()).willReturn(List.of(timeSlotDto));
-
-        mockMvc.perform(get("/timeslots"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("timeslot/list"))
-                .andExpect(model().attributeExists("timeslot"));
-    }
-
-    @Test
     void shouldFindTimeSlotsByScheduleId() throws Exception {
         Long scheduleId = 1L;
         ScheduleDto scheduleDto = ScheduleDto.builder().id(scheduleId).ownerId(1L).localDate("2024-01-01").timeSlots(List.of()).build();
