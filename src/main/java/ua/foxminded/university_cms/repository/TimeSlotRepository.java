@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
-    List<TimeSlot> findByScheduleId(Long scheduleId);
+    List<TimeSlot> findByScheduleIdOrderByStartTimeAsc(Long scheduleId);
 
     @Modifying
     @Query("DELETE FROM TimeSlot ts WHERE ts.id = :id")

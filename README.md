@@ -1,47 +1,64 @@
-# University_Cms - User Stories
+# University CMS
 
-## Teacher User Stories
+A Spring Boot application for managing university schedules, users, courses, and groups.
 
-### Viewing Own Schedule
+## Build & Run
 
-**Given** user is logged on as Teacher
+### Prerequisites
 
-- User can see and navigate to the `My Schedule` menu
-- User can set a day using the date/range filter
-- After setting a date, user can select the schedule duration: Day or Month
-- User should see own Teacher schedule according to the selected date/range filter
-- User can view detailed information for each `TimeSlot` (e.g., room, activity type)
+- Java 17+
+- Maven 3.6+
+- PostgreSQL (or use embedded H2 for testing)
 
-## Student User Stories
+### Build
 
-### Viewing Own Schedule
+```bash
+mvn clean compile
+```
 
-**Given** user is logged on as Student
+### Run
 
-- User can see and navigate to the `My Schedule` menu
-- User can set a day using the date/range filter
-- After setting a date, user can select the schedule duration: Day or Month
-- User should see own Student schedule according to the selected date/range filter
-- User can view detailed information for each `TimeSlot` (e.g., room, activity type)
+```bash
+mvn spring-boot:run
+```
 
-## Admin User Stories
+Application will start on `http://localhost:8080`
 
-### Managing Schedules and Assignments
+### Test
 
-**Given** user is logged on as Admin
+```bash 
+mvn test
+```
 
-- User can access the `Manage Schedule` menu
-- User can create a new Schedule and assign it to a Teacher or Student
-- User can add, edit, or delete `TimeSlots` for any Schedule
-- User can view all created schedules, including filters by role or course
+## Test Data
 
-## Scheduler System Stories
+The application automatically loads test data on startup, including:
 
-- The system allows users (Teacher, Student) to retrieve their schedules via the `Get` interface
-- The system allows Admin to create or modify schedules via the `Manage` interface
-- Each `TimeSlot` has an associated activity type (Lecture, Seminar, Lab, Exam, Free-slot) that is
-  visible to users
+- **Test Users** for each role with simple credentials
+- **Sample Groups** (AB-12, CD-34, etc.)
+- **Sample Courses** (Mathematics, Physics, etc.)
+- **Test Schedules** with timeslots for users
+- **Course Enrollments** for students and teachers
 
----
+### Test Users
 
-*End of user stories.*
+| Role    | Username  | Password  | Email            |
+|---------|-----------|-----------|------------------|
+| Admin   | `admin`   | `admin`   | admin@test.com   |
+| Student | `student` | `student` | student@test.com |
+| Teacher | `teacher` | `teacher` | teacher@test.com |
+| Staff   | `staff`   | `staff`   | staff@test.com   |
+
+*Note: Test data is only loaded when the database is empty (first run).*
+
+## Features
+
+- **User Management**: Create, update, delete users with different roles
+- **Schedule Management**: View and manage schedules with auto-sorted timeslots
+- **Course Management**: Manage courses and enrollments
+- **Group Management**: Organize students into groups
+- **Security**: BCrypt password hashing and role-based access control
+
+## Documentation
+
+- [User Stories](USER_STORIES.md) - Detailed user requirements and acceptance criteria

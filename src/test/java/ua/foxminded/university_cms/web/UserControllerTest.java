@@ -107,7 +107,7 @@ class UserControllerTest {
                         .param("username", "newuser")
                         .param("role", "STUDENT"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("users"));
+                .andExpect(redirectedUrl("/users"));
 
         verify(userService).create(ArgumentMatchers.any(UserDto.class));
     }
@@ -129,7 +129,7 @@ class UserControllerTest {
                         .param("username", "updateduser")
                         .param("role", "TEACHER"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("users"));
+                .andExpect(redirectedUrl("/users"));
 
         verify(userService).update(eq(1L), ArgumentMatchers.any(UserDto.class));
     }
@@ -138,7 +138,7 @@ class UserControllerTest {
     void shouldDeleteUser() throws Exception {
         mockMvc.perform(post("/users/{id}/delete", 1L))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("users"));
+                .andExpect(redirectedUrl("/users"));
 
         verify(userService).remove(1L);
     }

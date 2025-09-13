@@ -1,6 +1,7 @@
 package ua.foxminded.university_cms.config;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import ua.foxminded.university_cms.repository.Role;
 import ua.foxminded.university_cms.repository.entity.*;
 
@@ -8,6 +9,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class TestDataProviderTest {
 
@@ -33,7 +37,10 @@ class TestDataProviderTest {
 
     @Test
     void getTestUsers_shouldGenerateUsers() {
-        List<User> users = TestDataProvider.getTestUsers();
+        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+        when(passwordEncoder.encode(anyString())).thenReturn("hashedPassword");
+
+        List<User> users = TestDataProvider.getTestUsers(passwordEncoder);
 
         // because LongStream.range(1, 200)
         assertThat(users).hasSize(199).allSatisfy(user -> {
@@ -41,6 +48,7 @@ class TestDataProviderTest {
             assertThat(user.getEmail()).contains("@example.com");
             assertThat(user.getAlias()).isNotBlank();
             assertThat(user.getRole()).isNotNull();
+            assertThat(user.getPassword()).isEqualTo("hashedPassword");
         });
     }
 
